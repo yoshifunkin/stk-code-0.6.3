@@ -272,12 +272,19 @@ void RaceGUI::drawTimer()
     widget_manager->setWgtText(WTOK_CLOCK, str);
 #else
     // scaling values
-    float ratio_x  = (float)(user_config->m_width/800.f);
-    float ratio_y  = (float)(user_config->m_height/600.f);
+    GLfloat viewport[4];
+    glGetFloatv(GL_VIEWPORT, viewport);
+    float ratio_x  = viewport[2]/800;
+    float ratio_y  = viewport[3]/600;
     float minRatio = std::min(ratio_x, ratio_y);
 
-    font_race->PrintShadow(str, 60.f*minRatio, (800-200)*ratio_x,
-                          (600-64)*ratio_y);
+    // to have accurate offsets for timer, we
+    // must go the top right corner of the screen
+    float offset_x = viewport[2]-(320*minRatio);
+    float offset_y = viewport[3]-(80*minRatio);
+ 
+    font_race->PrintShadow(str, 64.f*minRatio, offset_x,
+                           offset_y);
 #endif
 }   // drawTimer
 

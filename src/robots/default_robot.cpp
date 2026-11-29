@@ -1222,8 +1222,12 @@ void DefaultRobot::findCurve()
         next_hint = i + 1 < DRIVELINE_SIZE ? i + 1 : 0;
         total_dist += sgDistanceVec2(m_track->m_driveline[i], m_track->m_driveline[next_hint]);
     }
-    m_curve_angle = normalizeAngle(m_track->getAngleToNext(i, next_hint < DRIVELINE_SIZE ? next_hint + 1 : 0)
-                                 - m_track->getAngleToNext(m_track_sector, next_hint));
+    const int next_i = i + 1 < DRIVELINE_SIZE ? i + 1 : 0;
+    const int next_sector = m_track_sector + 1 < DRIVELINE_SIZE
+                          ? m_track_sector + 1 : 0;
+
+    m_curve_angle = normalizeAngle(m_track->getAngleToNext(i, next_i)
+                                 - m_track->getAngleToNext(m_track_sector, next_sector));
     m_inner_curve = m_curve_angle > 0.0 ? -1 : 1;
 
     m_curve_target_speed = getMaxSpeedOnTerrain();

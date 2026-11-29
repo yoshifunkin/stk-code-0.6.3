@@ -148,14 +148,14 @@ class Widget
 
     /* Low level features. They are off by default. */
     bool m_enable_rect;
-    GLuint m_rect_list; //A display list number that draws the rectangle with
-                         //possibly rounded corners.
-    const GLfloat *m_rect_color; //This const cannot change the value it points to,
-                                 //but it can change where it points to.
+    GLuint m_rect_list;  // A display list number that draws the rectangle with
+                         // possibly rounded corners.
+    const GLfloat *m_rect_color; // This const cannot change the value it points to,
+                                 // but it can change where it points to.
     WidgetArea m_round_corners;
 
     bool m_enable_border;
-    GLuint m_border_list; //Display list for the border
+    GLuint m_border_list; // Display list for the border
     float m_border_percentage;
     const GLfloat *m_border_color;
 
@@ -168,8 +168,8 @@ class Widget
     Font *m_font;
     const GLfloat *m_text_color;
 
-    //TODO: This variable exists only to go around a bug; should be removed
-    //after better restructuration.
+    // TODO: This variable exists only to go around a bug; should be removed
+    // after better restructuration.
     WidgetFont m_curr_widget_font;
 
     static const int MAX_SCROLL;
@@ -184,8 +184,8 @@ class Widget
     int m_rotation_speed;
 
 
-    //The widget calls the Track::drawScaled2D() function to draw a given
-    //track, and m_track_num tells which track to draw.
+    // The widget calls the Track::drawScaled2D() function to draw a given
+    // track, and m_track_num tells which track to draw.
     int m_enable_track;
     int m_track_num;
 

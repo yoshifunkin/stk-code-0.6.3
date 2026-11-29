@@ -23,22 +23,22 @@ In November 2023, the source code of SuperTuxKart 0.6.3 is added on GitHub.
 In January 2024, I've decided to delete SuperTuxKart 0.6.3.  
 The development of SuperTuxKart 0.6.3 continued while I was out of the project.
 
-In July 2024, I've decided to come back to the project.  
-When I came back in the SuperTuxKart 0.6.3 Team, I learned that we have more members : DaYoshiistesting (me, Main-developper), P1ngvin (secondary developper), PeppermintPatty (leader of the SuperTuxKart 0.6.3 Project).
+In July 2024, I came back to the project.  
+When I came back in the SuperTuxKart 0.6.3 Team, I learned that we have more members : YoshiFunkin (me, Main-developper), P1ngvin (secondary developper), PeppermintPatty (ex-leader of the SuperTuxKart 0.6.3 Project).
 
-Back at the time, I've decided to take a step away from SuperTuxKart 0.6.3 to focus on myself (which I still need to do).
+Back at the time, I decided to take a step away from SuperTuxKart 0.6.3 to focus on myself (which I still need to do).
 
 In October 2024, I another time leave the project, to get some rest, until May 2025, when I come back.
 
 ## Links
-If you want to play SuperTuxKart you can get it [right here](http://supertuxkart.sourceforge.net).  
+If you want to know a bit more about us, you can join [our Discord server](https://discord.gg/pq66Emhbgn).
 
-If you want to discuss with players or the actual SuperTuxKart team, [click here](https://forum.supertuxkart.net).
+If you want to play SuperTuxKart, [click here](http://supertuxkart.net).
 
-If you want to know a bit more about us, you can join our Discord server by [clicking here](https://discord.gg/pq66Emhbgn).
+You can discuss with players or the SuperTuxKart team, on the [SuperTuxKart Forum](https://forum.supertuxkart.net) and [their Discord Server](https://discord.gg/u2AJDpF).
 
-Our previous repositories are found [there](https://www.mediafire.com/folder/y58ywbk2f3waw/SuperTuxKart_0.6.3_Releases), 
-and [right here](https://www.mediafire.com/folder/v9116m58i3h87/For_0.6.3).
+Our previous repositories are found on [mediafire](https://www.mediafire.com/folder/y58ywbk2f3waw/SuperTuxKart_0.6.3_Releases), 
+and you can restore the old island track for 0.6.3 Alpha-3-Preview [right here](https://www.mediafire.com/folder/v9116m58i3h87/For_0.6.3).
 
 ## Hardware Requirements 
 * You will need a GeForce4 MX 440 or better.
@@ -54,7 +54,7 @@ Controls can be configured from the game.
 Note that the escape key pauses the game and makes you go backwards in menu.
 
 ## License
-This software is released under the GNU General Public License (GPL) which can be found in the file [`COPYING.md`](/COPYING.md).  
+This software is released under the GNU General Public License (GPL) which can be found in [`COPYING.md`](/COPYING.md).  
 Information about the licenses for artwork are contained in [`data/CREDITS`](/data/CREDITS).
 
 ## 3D Coordinates

@@ -29,11 +29,8 @@ Font* font_race;
 
 int init_fonts()
 {
-    // As we don't have any cyrillic fonts, we'll get it from 0.7.
     font_gui = new Font("DomesticManners.txf");
-    //font_gui_cyrillic = new Font("LayneHansomCyrillic.txf");
     font_race = new Font("DomesticManners.txf");
-    //font_race_cyrillic = new Font("LayneHansomCyrillic.txf");
     return(font_gui && font_race);
 }   // init_fonts
 
@@ -41,9 +38,7 @@ int init_fonts()
 int delete_fonts()
 {
     delete font_gui;
-    //delete font_gui_cyrillic;
     delete font_race;
-    //delete font_race_cyrillic;
     return 0;
 }   // delete_fonts
 
@@ -120,6 +115,7 @@ void Font::PrintBold(const std::string &text, float size, float x, float y,
                      const GLfloat* color, float scale_x, float scale_y,
                      int left, int right, int top, int bottom)
 {
+
     float fontScaling = user_config->m_width<800 ? ((float)user_config->m_width/800.0f)
                                                  : 1.0f;
     float sz = size*std::max(scale_x,scale_y)*fontScaling;
@@ -172,10 +168,11 @@ void Font::PrintBold(const std::string &text, float size, float x, float y,
     for(float r=-1.0f; r<=0.0f; r+=0.5f)
     {
         // This kind of simulates an outline, but it's not too good
-        //if(r==-1.0f || r==0.0f)
-        //    glColor4f(0.0f,0.0f,0.0f,1.0f);
-        //else
-        //    glColor4f(1.0f,1.0f,1.0f,1.0f);
+        /** if(r==-1.0f || r==0.0f)
+         *      glColor4f(0.0f,0.0f,0.0f,1.0f);
+         *  else
+         *      glColor4f(1.0f,1.0f,1.0f,1.0f);
+         */
 
         m_text_out->start2f(x+r, y+r);
         m_text_out->puts(text.c_str());
