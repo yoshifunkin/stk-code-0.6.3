@@ -254,7 +254,7 @@ void RaceGUI::drawFPS()
     widget_manager->setWgtText(WTOK_FPS, m_fps_string);
 #else
     font_race->PrintShadow(m_fps_string, 30.f*minRatio, (float)Font::CENTER_OF_SCREEN, 
-                          (600-32.f)*ratio_y);
+                          (600-28)*ratio_y);
 #endif
 }   // drawFPS
 
@@ -280,8 +280,8 @@ void RaceGUI::drawTimer()
 
     // to have accurate offsets for timer, we
     // must go the top right corner of the screen
-    float offset_x = viewport[2]-(320*minRatio);
-    float offset_y = viewport[3]-(80*minRatio);
+    float offset_x = viewport[2]-(280*minRatio);
+    float offset_y = viewport[3]-(64*minRatio);
  
     font_race->PrintShadow(str, 64.f*minRatio, offset_x,
                            offset_y);
@@ -394,7 +394,7 @@ void RaceGUI::drawPlayerIcons(const KartIconDisplayInfo* info)
 
     // Draw "Top 8" above icons when there are more than 8 karts driving.
     if(non_eliminated > 8)
-        font_race->PrintShadow("Top 8", 30*minRatio, x, (600-35)*minRatio);
+        font_race->PrintShadow("Top 8", 30*minRatio, x, (600-30)*minRatio);
 
     for(unsigned int i=0; i<kart_amount; ++i)
     {
@@ -412,11 +412,12 @@ void RaceGUI::drawPlayerIcons(const KartIconDisplayInfo* info)
         if(!kart->isPlayerKart())
             y += 5*minRatio;
         
-        float offset = kart->isPlayerKart() ? 10*minRatio : 5*minRatio;
+        float offset_y = kart->isPlayerKart() ? 10*minRatio : 5*minRatio;
+        float offset_x = pos == 1 ? -3*minRatio : 5*minRatio;
 
         GLfloat COLOR[] = {info[i].r, info[i].g, info[i].b, 1.0f};
         glDisable(GL_CULL_FACE);
-        font_race->PrintShadow(info[i].time.c_str(), 30*minRatio, ICON_PLAYER_WIDTH+x, y+offset, COLOR);
+        font_race->PrintShadow(info[i].time.c_str(), 30*minRatio, ICON_PLAYER_WIDTH+x+offset_x, y+offset_y, COLOR);
 
         if(info[i].special_title.length()>0)
         {
@@ -464,23 +465,23 @@ void RaceGUI::drawPlayerIcons(const KartIconDisplayInfo* info)
                 glDisable(GL_CULL_FACE);
                 char str[256];
                 sprintf(str, "%d", pos);
-                    font_race->PrintShadow(str, 27*minRatio, x-7*minRatio, y-4*minRatio);
+                    font_race->PrintShadow(str, 28*minRatio, x-3*minRatio, y-4*minRatio);
                 if(pos == 1)
-                    font_race->PrintShadow("st", (13*minRatio),
+                    font_race->PrintShadow("st", (15*minRatio),
                                            x-7*minRatio + (17*minRatio),
-                                           y-5*minRatio + (17*minRatio));
+                                           y-7*minRatio + (17*minRatio));
                 else if(pos == 2)
-                    font_race->PrintShadow("nd", (13*minRatio),
+                    font_race->PrintShadow("nd", (15*minRatio),
                                            x-7*minRatio + (17*minRatio),
-                                           y-5*minRatio + (17*minRatio));
+                                           y-7*minRatio + (17*minRatio));
                 else if(pos == 3)
-                    font_race->PrintShadow("rd", (13*minRatio),
+                    font_race->PrintShadow("rd", (15*minRatio),
                                            x-7*minRatio + (17*minRatio),
-                                           y-5*minRatio + (17*minRatio));
+                                           y-7*minRatio + (17*minRatio));
                 else
-                    font_race->PrintShadow("th", (13*minRatio),
+                    font_race->PrintShadow("th", (15*minRatio),
                                            x-7*minRatio + (17*minRatio),
-                                           y-5*minRatio + (17*minRatio));
+                                           y-7*minRatio + (17*minRatio));
             }
         }
     } // next kart
@@ -504,7 +505,7 @@ void RaceGUI::drawPowerupIcons(Kart* player_kart, int offset_x, int offset_y,
     if(n>7) n=7;
     if(n<1) n=1;
 
-    float nSize = 64*minRatio;
+    float nSize = 64*ratio_y;
     float width = nSize+((n-1)*(30.0f*minRatio));
 
     // Originally the hardcoded sizes were 320-32 and 400.
@@ -786,7 +787,7 @@ void RaceGUI::drawLapAndRank(const KartIconDisplayInfo* info, Kart* kart,
         size = 30*ratio_y;
 
         if(numPlayers == 1)
-            offset_x += (int)(160*ratio_x);
+            offset_x += (int)(155*ratio_x);
 
         if(numPlayers == 2)
         {
@@ -804,7 +805,7 @@ void RaceGUI::drawLapAndRank(const KartIconDisplayInfo* info, Kart* kart,
                 offset_x += (int)(32*ratio_x);
             else
             {
-                offset_x += (int)(160*ratio_x);
+                offset_x += (int)(155*ratio_x);
 
                 // we have to multiply these values
                 // by 2 because of the viewport
