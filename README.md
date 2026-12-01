@@ -31,7 +31,7 @@ Back at the time, I decided to take a step away from SuperTuxKart 0.6.3 to focus
 In October 2024, I another time leave the project, to get some rest, until May 2025, when I come back.
 
 ## Links
-If you want to know a bit more about us, you can join [our Discord server](https://discord.gg/pq66Emhbgn).
+If you want to know a bit more about us, you can join [our Discord server](https://discord.gg/Y8jWzvZsKH).
 
 If you want to play SuperTuxKart, [click here](http://supertuxkart.net).
 
