@@ -53,7 +53,7 @@ void LinearWorld::init()
         //If m_track_sector == UNKNOWN_SECTOR, then the kart is not on top of
         //the road, so we have to use another function to find the sector.
         info.m_on_road = info.m_track_sector != Track::UNKNOWN_SECTOR;
-        if (!info.m_on_road)
+        if(!info.m_on_road)
         {
             info.m_track_sector =
             m_track->findOutOfRoadSector(m_kart[n]->getXYZ(),
@@ -104,7 +104,7 @@ void LinearWorld::restartRace()
         //If m_track_sector == UNKNOWN_SECTOR, then the kart is not on top of
         //the road, so we have to use another function to find the sector.
         info.m_on_road = info.m_track_sector != Track::UNKNOWN_SECTOR;
-        if (!info.m_on_road)
+        if(!info.m_on_road)
         {
             info.m_track_sector =
             m_track->findOutOfRoadSector(m_kart[n]->getXYZ(),
@@ -114,7 +114,7 @@ void LinearWorld::restartRace()
         
         m_track->spatialToTrack(info.m_curr_track_coords,
                                 m_kart[n]->getXYZ(),
-                                info.m_track_sector );
+                                info.m_track_sector);
         // This assignmet is important, otherwise (depending on previous
         // value of m_last_track_coors) a lap could be counted as 'undone',
         // decreasing the number of laps to -2.

@@ -20,6 +20,7 @@
 #include "physics/physics.hpp"
 
 #include "user_config.hpp"
+#include "karts/kart.hpp"
 #include "network/race_state.hpp"
 #include "physics/btKart.hpp"
 #include "physics/btUprightConstraint.hpp"
@@ -37,6 +38,27 @@ Physics::Physics() : btSequentialImpulseConstraintSolver()
 }   // Physics
 
 //-----------------------------------------------------------------------------
+/** Callback called on every bullet tick. It makes sure that kart physics are
+ *  updated 120 times per second, no matter the framerate to avoid clipping,
+ *  shaking and small karts rolling on steep hill, on framerates down to 
+ *  15fps.
+ */
+void Physics::onBulletTick(const btDynamicsWorld*, btScalar timeStep)
+{
+    if(!race_manager) return;
+
+    const unsigned int num_karts = race_manager->getNumKarts();
+    for (unsigned int i=0; i<num_karts; i++)
+    {
+        Kart *kart = race_manager->getKart(i);
+        if (kart && !kart->isEliminated())
+        {
+            kart->updatePhysics(timeStep);
+        }
+    }
+}   // onBulletTick
+
+//-----------------------------------------------------------------------------
 /** The actual initialisation of the physics, which is called after the track
  *  model is loaded. This allows the physics to use the actual track dimension
  *  for the axis sweep.
@@ -48,6 +70,7 @@ void Physics::init(const Vec3 &world_min, const Vec3 &world_max)
                                                    m_axis_sweep, 
                                                    this,
                                                    m_collision_conf);
+    m_dynamics_world->setInternalTickCallback(Physics::onBulletTick);
     m_dynamics_world->setGravity(btVector3(0.0f, 0.0f, 
                                            -RaceManager::getTrack()->getGravity()));
 #ifdef HAVE_GLUT
@@ -112,8 +135,9 @@ void Physics::update(float dt)
     m_all_collisions.clear();
 
     // Maximum of six substeps. This will work for framerate down to
-    // 20 FPS (bullet default frequency is 60 HZ).
-    m_dynamics_world->stepSimulation(dt, 6, dt);
+    // 20 FPS (bullet default frequency is 60 HZ, but we set it to 120 HZ
+    // to avoid small karts rolling when driving on a steep hill).
+    m_dynamics_world->stepSimulation(dt, 6, 1.f/120.f);
 
     // Now handle the actual collision. Note: rockets can not be removed
     // inside of this loop, since the same rocket might hit more than one

@@ -48,7 +48,7 @@ enum WidgetTokens
 GameMode::GameMode()
 {
     const int HEIGHT = 7;
-    const int WIDTH  = 5;
+    const int WIDTH  = 23;
     
     const WidgetDirection column_1_dir = WGT_DIR_FROM_LEFT;
     const float column_1_loc = 0.1f;
@@ -58,23 +58,23 @@ GameMode::GameMode()
     
     // First the single race events
     // ============================
-    Widget *w=widget_manager->addTextWgt(WTOK_TITLE_SINGLE, WIDTH,
-                                         HEIGHT, _("Single Race"));
+    Widget *w=widget_manager->addTextWgt(WTOK_TITLE_SINGLE, 24,
+                                         HEIGHT, 20, _("Single Race"));
     widget_manager->hideWgtRect(WTOK_TITLE_SINGLE);
     w->setPosition(column_1_dir, column_1_loc, NULL,
                    WGT_DIR_FROM_TOP,  0.2f, NULL);
     Widget *w_prev=w;
-    w=widget_manager->addTextButtonWgt(WTOK_QUICK_RACE_SINGLE, WIDTH, HEIGHT,
+    w=widget_manager->addTextButtonWgt(WTOK_QUICK_RACE_SINGLE, 2, HEIGHT, 20,
                                        _("Quick Race"));
     w->setPosition(column_1_dir, column_1_loc, NULL,
                    WGT_DIR_UNDER_WIDGET,  0.0f, w_prev);
     w_prev=w;
-    w=widget_manager->addTextButtonWgt(WTOK_TIMETRIAL_SINGLE, WIDTH, HEIGHT,
+    w=widget_manager->addTextButtonWgt(WTOK_TIMETRIAL_SINGLE, 24, HEIGHT, 20,
                                        _("Time Trial"));
     w->setPosition(column_1_dir, column_1_loc, NULL,
                    WGT_DIR_UNDER_WIDGET,  0.0f, w_prev);
     w_prev=w;
-    w=widget_manager->addTextButtonWgt(WTOK_FOLLOW_LEADER_SINGLE, WIDTH, HEIGHT,
+    w=widget_manager->addTextButtonWgt(WTOK_FOLLOW_LEADER_SINGLE, 24, HEIGHT, 20,
                                        _("Follow the Leader"));
     w->setPosition(column_1_dir, column_1_loc, NULL,
                    WGT_DIR_UNDER_WIDGET,  0.0f, w_prev);
@@ -84,7 +84,7 @@ GameMode::GameMode()
     if(race_manager->getNumLocalPlayers()>1 ||
        network_manager->getMode()!=NetworkManager::NW_NONE)
     {
-        w=widget_manager->addTextButtonWgt(WTOK_3_STRIKES_SINGLE, WIDTH, HEIGHT,
+        w=widget_manager->addTextButtonWgt(WTOK_3_STRIKES_SINGLE, 24, HEIGHT, 20,
                                            _("3 Strikes Battle"));
         w->setPosition(column_1_dir, column_1_loc, NULL,
                        WGT_DIR_UNDER_WIDGET,  0.0f, w_prev);
@@ -96,24 +96,24 @@ GameMode::GameMode()
     
     // Then the GPs
     // ============
-    w=widget_manager->addTextWgt(WTOK_TITLE_GP, WIDTH,
-                                 HEIGHT, _("Grand Prix"));
+    w=widget_manager->addTextWgt(WTOK_TITLE_GP, 24, HEIGHT,
+                                 20, _("Grand Prix"));
     widget_manager->hideWgtRect(WTOK_TITLE_GP);
     w->setPosition(column_2_dir, column_2_loc, NULL,
                    WGT_DIR_FROM_TOP,  0.2f, NULL);
     w_prev=w;
-    w=widget_manager->addTextButtonWgt(WTOK_QUICK_RACE_GP, WIDTH, HEIGHT,
-                                       _("Quick Race"));
+    w=widget_manager->addTextButtonWgt(WTOK_QUICK_RACE_GP, 24, HEIGHT,
+                                       20, _("Quick Race"));
     w->setPosition(column_2_dir, column_2_loc, NULL,
                    WGT_DIR_UNDER_WIDGET,  0.0f, w_prev);
     w_prev=w;
-    w=widget_manager->addTextButtonWgt(WTOK_TIMETRIAL_GP, WIDTH, HEIGHT,
-                                       _("Time Trial"));
+    w=widget_manager->addTextButtonWgt(WTOK_TIMETRIAL_GP, 24, HEIGHT, 20,
+                                      _("Time Trial"));
     w->setPosition(column_2_dir, column_2_loc, NULL,
                    WGT_DIR_UNDER_WIDGET, 0.0f, w_prev);
     w_prev=w;
-    w=widget_manager->addTextButtonWgt(WTOK_FOLLOW_LEADER_GP, WIDTH, HEIGHT,
-                                       _("Follow the Leader"));
+    w=widget_manager->addTextButtonWgt(WTOK_FOLLOW_LEADER_GP, 24, HEIGHT, 20,
+                                      _("Follow the Leader"));
     w->setPosition(column_2_dir, column_2_loc, NULL,
                    WGT_DIR_UNDER_WIDGET,  0.0f, w_prev);
     w_prev=w;
@@ -150,14 +150,12 @@ GameMode::GameMode()
 
 
     // help
-    w=widget_manager->addTextButtonWgt( WTOK_HELP, WIDTH, HEIGHT, _("Game mode help"));
-    widget_manager->setWgtTextSize( WTOK_HELP, WGT_FNT_SML );
+    w=widget_manager->addTextButtonWgt(WTOK_HELP, 20, HEIGHT, 20, _("Game mode help"));
     w->setPosition(WGT_DIR_CENTER, 0.0f, NULL, WGT_DIR_UNDER_WIDGET, 0.1f, w_prev);
     w_prev=w;
 
     // return button
-    w=widget_manager->addTextButtonWgt(WTOK_QUIT, WIDTH, HEIGHT, _("Press <ESC> to go back"));
-    widget_manager->setWgtTextSize( WTOK_QUIT, WGT_FNT_SML );
+    w=widget_manager->addTextButtonWgt(WTOK_QUIT, 30, HEIGHT, 20, _("Press <ESC> to go back"));
     w->setPosition(WGT_DIR_CENTER, 0.0f, NULL, WGT_DIR_FROM_BOTTOM, 0.0f, w_prev);
 
     widget_manager->layout(WGT_AREA_ALL);

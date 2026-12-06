@@ -74,8 +74,8 @@ Widget *WidgetManager::addWgt
     //WGT_NONE, the widget is forced to be inactive, preventing bugs.
     new_id.active = TOKEN != WGT_NONE ? m_default_active : false;
 
-    new_id.min_width = MIN_WIDTH;
-    new_id.min_height = MIN_HEIGHT;
+    new_id.min_width = (float)MIN_WIDTH;
+    new_id.min_height = (float)MIN_HEIGHT;
     new_id.min_radius = m_default_rect_radius;
 
     new_id.last_preset_scroll_x = m_default_scroll_preset_x;
@@ -99,7 +99,7 @@ Widget *WidgetManager::addWgt
     new_id.widget->m_enable_text = m_default_show_text;
     new_id.widget->m_text.assign(m_default_text);
     new_id.widget->m_text_size = m_default_text_size;
-    new_id.widget->setFont( m_default_font );
+    new_id.widget->setFont(m_default_font);
     new_id.widget->m_text_color = m_default_text_color;
 
     new_id.widget->m_enable_scroll  = m_default_enable_scroll;
@@ -115,9 +115,6 @@ Widget *WidgetManager::addWgt
     new_id.widget->m_enable_track = m_default_show_track;
     new_id.widget->m_track_num = m_default_track_num;
 
-    new_id.widget->m_width = (int)(user_config->m_width  * new_id.min_width  * 0.01);
-    new_id.widget->m_height =(int)(user_config->m_height * new_id.min_height * 0.01);
-
     m_elems.push_back(WidgetElement(ET_WGT, (int)m_widgets.size()));
     m_widgets.push_back(new_id);
 
@@ -127,7 +124,7 @@ Widget *WidgetManager::addWgt
 //-----------------------------------------------------------------------------
 void WidgetManager::switchOrder()
 {
-    m_elems.push_back( WidgetElement( ET_SWITCH, 0 ));
+    m_elems.push_back(WidgetElement(ET_SWITCH, 0));
 }
 
 //-----------------------------------------------------------------------------
@@ -237,7 +234,7 @@ void WidgetManager::update(const float DELTA)
  */
 bool WidgetManager::layout()
 {
-    if( m_prev_layout_pos == WGT_AREA_NONE )
+    if(m_prev_layout_pos == WGT_AREA_NONE)
     {
         std::cerr << "WARNING: tried to call layout() with the previous " <<
             "layout position, but layout(WidgetArea POSITION) has never " <<
@@ -247,7 +244,7 @@ bool WidgetManager::layout()
 
 
     const int NUM_WIDGETS = (int)m_widgets.size();
-    for( int i = 0; i < NUM_WIDGETS; ++i )
+    for(int i=0; i<NUM_WIDGETS; ++i)
     {
         m_widgets[i].widget->m_scroll_pos_x =
             (float)m_widgets[i].last_preset_scroll_x;
@@ -259,11 +256,11 @@ bool WidgetManager::layout()
 
     const int PREV_SELECTED_WGT_TOKEN = m_selected_wgt_token;
 
-    if( !layout( m_prev_layout_pos )) return false;
+    if(!layout( m_prev_layout_pos )) return false;
 
-    if( findId( PREV_SELECTED_WGT_TOKEN ) != WGT_NONE )
+    if(findId(PREV_SELECTED_WGT_TOKEN) != WGT_NONE)
     {
-        setSelectedWgtToken( PREV_SELECTED_WGT_TOKEN );
+        setSelectedWgtToken(PREV_SELECTED_WGT_TOKEN);
     }
 
     return true;
@@ -282,18 +279,24 @@ bool WidgetManager::layout(const WidgetArea POSITION)
     m_prev_layout_pos = POSITION;
 
     const int NUM_WIDGETS = (int)m_widgets.size();
-    if( NUM_WIDGETS < 1 ) return true;
+    if(NUM_WIDGETS < 1) return true;
 
     const int SCREEN_WIDTH = user_config->m_width;
     const int SCREEN_HEIGHT = user_config->m_height;
 
     {
         //Set the widgets' rect shape properties in pixels.
-        for( int i = 0; i < NUM_WIDGETS; ++i )
-        {
-            Widget *w=m_widgets[i].widget;
-            if( m_widgets[i].resize_to_text ) w->resizeToText();
-            if( w->m_width < w->m_height )
+        for(int i=0; i<NUM_WIDGETS; ++i)
+        {   
+            WidgetID& id =m_widgets[i];
+            Widget *w=id.widget;
+
+            w->m_width  = (int)(SCREEN_WIDTH * id.min_width  * 0.01);
+            w->m_height = (int)(SCREEN_HEIGHT * id.min_height * 0.01);
+
+            if(m_widgets[i].resize_to_text) 
+                w->resizeToText();
+            if(w->m_width < w->m_height)
             {
                 m_widgets[i].widget->m_radius = (int)( m_widgets[i].min_radius *
                     m_widgets[i].widget->m_width * 0.01 );
@@ -304,7 +307,7 @@ bool WidgetManager::layout(const WidgetArea POSITION)
                     m_widgets[i].widget->m_height * 0.01 );
             }
 
-            if( m_widgets[i].widget->m_radius < 1 )
+            if(m_widgets[i].widget->m_radius < 1)
             {
                 m_widgets[i].widget->m_radius = 1;
             }
@@ -494,9 +497,10 @@ bool WidgetManager::layoutLine( int& x, int& y, int& pos )
 }
 
 //-----------------------------------------------------------------------------
-bool WidgetManager::layoutColumn( int& x, int& y, int& pos )
+bool WidgetManager::layoutColumn(int& x, int& y, int& pos)
 {
-    int cursor_x = x + calcColumnX( pos );
+    const int COLUMN_WIDTH = calcColumnWidth(pos);
+    int cursor_x = x + calcColumnX(pos);
     int cursor_y = y;
     WidgetID* curr_wgt = 0;
 
@@ -511,26 +515,24 @@ bool WidgetManager::layoutColumn( int& x, int& y, int& pos )
             curr_wgt = &m_widgets[ m_elems[ i ].pos ];
             if(curr_wgt->widget->hasFixedPosition()) break;
 
-            curr_wgt->widget->m_x = cursor_x;
+            curr_wgt->widget->m_x = x +
+                (COLUMN_WIDTH - curr_wgt->widget->m_width)/2;
 
             //We have to give createRect() the bottom left corner
             curr_wgt->widget->m_y = cursor_y - curr_wgt->widget->m_height;
 
-            if( !(curr_wgt->widget->createRect()) ) return false;
+            if(!curr_wgt->widget->createRect()) return false;
 
-            if( i + 1 < NUM_ELEMS )
+            if(i+1 < NUM_ELEMS)
             {
-                switch( m_elems[ i + 1 ].type )
+                switch(m_elems[i+1].type)
                 {
                     case ET_WGT:
-                        cursor_x += ( curr_wgt->widget->m_width -
-                            m_widgets[ m_elems[ i + 1 ].pos ].widget->
-                            m_width ) / 2;
                         break;
 
                     case ET_SWITCH:
-                        cursor_x += ( curr_wgt->widget->m_width -
-                            calcLineWidth( i + 2 ) ) / 2;
+                        cursor_x += (COLUMN_WIDTH -
+                            calcLineWidth(i+2))/2;
                         break;
 
                     case ET_BREAK:
@@ -548,6 +550,7 @@ bool WidgetManager::layoutColumn( int& x, int& y, int& pos )
 
         case ET_SWITCH:
             ++i;
+            cursor_x = x + (COLUMN_WIDTH - calcLineWidth(i))/2;
             layoutLine( cursor_x, cursor_y, i );
             break;
         }
@@ -886,10 +889,10 @@ int WidgetManager::calcWidth()
     int width = 0;
     int line_width;
 
-    for( int i = 0; i < NUM_ELEMS; ++i )
+    for(int i=0; i<NUM_ELEMS; ++i)
     {
-        line_width = getLineWidth( i );
-        if( line_width > width ) width = line_width;
+        line_width = getLineWidth(i);
+        if(line_width > width) width = line_width;
     }
 
     return width;
@@ -903,9 +906,9 @@ int WidgetManager::calcHeight()
     const int NUM_ELEMS = (int)m_elems.size();
     int height = 0;
 
-    for( int i = 0; i < NUM_ELEMS; ++i )
+    for(int i=0; i<NUM_ELEMS; ++i )
     {
-        height += getLineHeight( i );
+        height += getLineHeight(i);
     }
 
     return height;
@@ -925,44 +928,24 @@ void WidgetManager::setSelectedWgt(const int TOKEN)
 }
 
 //-----------------------------------------------------------------------------
-Widget *WidgetManager::addTitleWgt
-(
-    const int TOKEN,
-    const int MIN_WIDTH,
-    const int MIN_HEIGHT,
-    const std::string TEXT
-)
-{
-    Widget *w=addWgt( TOKEN, MIN_WIDTH, MIN_HEIGHT );
-    if( !w) return false;
-
-    showWgtRect( TOKEN );
-    setWgtTextSize( TOKEN, WGT_FNT_LRG );
-    showWgtText( TOKEN );
-    setWgtText( TOKEN, TEXT );
-    setWgtRoundCorners( TOKEN, WGT_AREA_ALL );
-    setWgtCornerRadius( TOKEN, 20 );
-
-    return w;
-}
-
-//-----------------------------------------------------------------------------
 Widget *WidgetManager::addTextWgt
 (
     const int TOKEN,
     const int MIN_WIDTH,
     const int MIN_HEIGHT,
+    const int TEXT_SIZE,
     const std::string TEXT
 )
 {
-    Widget *w=addWgt( TOKEN, MIN_WIDTH, MIN_HEIGHT );
-    if( !w) return false;
+    Widget *w=addWgt(TOKEN, MIN_WIDTH, MIN_HEIGHT);
+    if(!w) return false;
 
-    showWgtRect( TOKEN );
-    setWgtRoundCorners( TOKEN, WGT_AREA_ALL );
-    setWgtCornerRadius( TOKEN, 20 );
-    showWgtText( TOKEN );
-    setWgtText( TOKEN, TEXT );
+    showWgtRect(TOKEN);
+    setWgtTextSize(TOKEN, TEXT_SIZE);
+    showWgtText(TOKEN);
+    setWgtText(TOKEN, TEXT);
+    setWgtRoundCorners(TOKEN, WGT_AREA_ALL);
+    setWgtCornerRadius(TOKEN, 20);
 
     return w;
 }
@@ -973,6 +956,7 @@ Widget *WidgetManager::addTextButtonWgt
     const int TOKEN,
     const int MIN_WIDTH,
     const int MIN_HEIGHT,
+    const int TEXT_SIZE,
     const std::string TEXT
 )
 {
@@ -1451,10 +1435,10 @@ void WidgetManager::setWgtText( const int TOKEN, const std::string TEXT )
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::setWgtTextSize( const int TOKEN, const WidgetFontSize SIZE)
+void WidgetManager::setWgtTextSize( const int TOKEN, const int SIZE)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_text_size = SIZE;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_text_size = SIZE;
     else
     {
         std::cerr << "WARNING: tried to set the text size of an unnamed " <<
@@ -2104,9 +2088,9 @@ void WidgetManager::resizeWgtToText( const int TOKEN )
         const int SCREEN_WIDTH = user_config->m_width;
         const int SCREEN_HEIGHT = user_config->m_height;
 
-        m_widgets[ID].min_width = ( m_widgets[ID].widget->m_width * 100 ) /
+        m_widgets[ID].min_width  = (float)m_widgets[ID].widget->m_width*100 /
             SCREEN_WIDTH;
-        m_widgets[ID].min_height = ( m_widgets[ID].widget->m_height * 100 ) /
+        m_widgets[ID].min_height = (float)m_widgets[ID].widget->m_height*100 /
             SCREEN_HEIGHT;
 
         layout();
@@ -2165,6 +2149,7 @@ void WidgetManager::sameWidth(int widget_min, int widget_max)
     for(int i=widget_min; i<=widget_max; i++)
     {
         const int id = findId(i);
+        m_widgets[id].min_width = (float)width*100.0f / user_config->m_width;
         m_widgets[id].widget->m_width = width;
     }
 

@@ -88,14 +88,14 @@ PlayerControls::PlayerControls(int whichPlayer):
     snprintf(heading, sizeof(heading), _("Choose your controls, %s"),
             user_config->m_player[m_player_index].getName().c_str() );
 
-    widget_manager->addTitleWgt( WTOK_TITLE, 60, 7, heading );
+    widget_manager->addTextWgt(WTOK_TITLE, 60, 7, 20, heading );
     widget_manager->hideWgtRect(WTOK_TITLE);
     widget_manager->breakLine();
 
-    widget_manager->addTextWgt( WTOK_PLYR_NAME0, 30, 7, _("Player name") );
+    widget_manager->addTextWgt( WTOK_PLYR_NAME0, 30, 7, 20, _("Player name") );
 
     m_name = user_config->m_player[m_player_index].getName();
-    widget_manager->addTextButtonWgt( WTOK_PLYR_NAME1, 30, 7, m_name );
+    widget_manager->addTextButtonWgt( WTOK_PLYR_NAME1, 30, 7, 20, m_name );
     widget_manager->breakLine();
 
     widget_manager->switchOrder();
@@ -106,7 +106,7 @@ PlayerControls::PlayerControls(int whichPlayer):
         // called at startup (just after loading) of the program, when
         // gettext is not yet initialised - so it returns the untranslated
         // strings). So we add an additional _() here (and in help_page_one).
-        widget_manager->addTextWgt( WTOK_KEY0 + i, 30, 7, _(sKartAction2String[i]) );
+        widget_manager->addTextWgt(WTOK_KEY0 + i, 30, 7, 20, _(sKartAction2String[i]));
     }
     widget_manager->breakLine();
 
@@ -118,14 +118,13 @@ PlayerControls::PlayerControls(int whichPlayer):
         control = (KartAction)i;
         m_key_names[control] = user_config->getMappingAsString(m_player_index, control);
 
-        widget_manager->addTextButtonWgt( WTOK_LEFT + i, 30, 7,
-            m_key_names[control].c_str());
+        widget_manager->addTextButtonWgt(WTOK_LEFT + i, 30, 7, 20,
+                                         m_key_names[control].c_str());
     }
     widget_manager->breakLine();
     widget_manager->breakLine();
 
-    widget_manager->addTextButtonWgt( WTOK_QUIT, 60, 7, _("Press <ESC> to go back") );
-    widget_manager->setWgtTextSize( WTOK_QUIT, WGT_FNT_SML);
+    widget_manager->addTextButtonWgt(WTOK_QUIT, 60, 7, 20, _("Press <ESC> to go back"));
 
     widget_manager->layout(WGT_AREA_ALL);
 }   // PlayerControls

@@ -348,7 +348,7 @@ void Kart::reset()
     m_vehicle->deactivateZipper();
 
     // Set the brakes so that karts don't slide downhill
-    for(int i=0; i<4; i++) m_vehicle->setBrake(5.0f, i);
+    for(int i=0; i<4; i++) m_vehicle->setBrake(48.0f, i);
 
     setTrans(m_reset_transform);
 
@@ -507,7 +507,7 @@ void Kart::update(float dt)
     Moveable::update(dt);
 
     if(m_body->getAngularVelocity().getZ()>1.9f)
-        dt=1.0f*dt;
+        dt=2.f*dt;
     // if its view is blocked by plunger, decrease remaining time
     if(m_view_blocked_by_plunger > 0) m_view_blocked_by_plunger -= dt;
     
@@ -565,7 +565,6 @@ void Kart::update(float dt)
         m_smoke_system->update(dt);
         m_nitro->update(dt);
     }  // user_config->m_graphical_effects
-    updatePhysics(dt);
 
     // kart_info.m_last_track_coords = kart_info.m_curr_track_coords;
 
@@ -774,10 +773,11 @@ void Kart::beepAI()
 } // beep_ai
 
 // -----------------------------------------------------------------------------
-void Kart::updatePhysics (float dt) 
+void Kart::updatePhysics(float dt) 
 {
-    m_bounce_back_time-=dt;
-    float engine_power = getActualWheelForce() + handleNitro(dt);
+    float physics_dt = 1.f/60.f;
+    m_bounce_back_time -= physics_dt;
+    float engine_power = getActualWheelForce() + handleNitro(physics_dt);
     if(m_attachment.getType()==ATTACH_PARACHUTE) engine_power*=0.2f;
 
     if(m_controls.m_accel)   // accelerating
@@ -788,7 +788,7 @@ void Kart::updatePhysics (float dt)
         // let a player going backwards accelerate quickly (e.g. if a player hits a
         // wall, he needs to be able to start again quickly after going backwards)
         else if(m_speed < 0.0f)
-            engine_power *= 5.0f;
+            engine_power *= 4.99f;
         // Engine slow down due to terrain (see m_power_reduction is set in
         // update() depending on terrain type.
         engine_power *= m_power_reduction/stk_config->m_slowdown_factor;
@@ -819,7 +819,7 @@ void Kart::updatePhysics (float dt)
             {
                 resetBrakes();
                 // going backward, apply reverse gear ratio (unless he goes too fast backwards)
-                if (-m_speed <  getMaxSpeedOnTerrain()*m_max_speed_reverse_ratio)
+                if (-m_speed<getMaxSpeedOnTerrain()*m_max_speed_reverse_ratio)
                 {
                     // The backwards acceleration is artificially increased to
                     // allow players to get "unstuck" quicker if they hit e.g.
@@ -840,8 +840,9 @@ void Kart::updatePhysics (float dt)
 #if 1
             // If not giving power (forward or reverse gear), and speed is low
             // we are "parking" the kart, so in battle mode we can ambush people, eg
-            if(abs(m_speed) < 5.0f) {
-                for(int i=0; i<4; i++) m_vehicle->setBrake(20.0f, i);
+            if(abs(m_speed)<5.0f) {
+                for(int i=0; i<4; i++) 
+                    m_vehicle->setBrake(20.0f, i);
             }
 #else
             if(!RaceManager::getWorld()->isStartPhase())
@@ -908,7 +909,7 @@ void Kart::updatePhysics (float dt)
         velocity.setY(velocity.getY() * velocity_ratio);
         velocity.setX(velocity.getX() * velocity_ratio);
 
-        getVehicle()->getRigidBody()->setLinearVelocity( velocity );
+        getVehicle()->getRigidBody()->setLinearVelocity(velocity);
 
     }
 

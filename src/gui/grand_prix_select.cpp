@@ -54,32 +54,30 @@ GrandPrixSelect::GrandPrixSelect() : m_curr_track_img(0), m_clock(0.0f)
     {
         const GrandPrixData *gp = grand_prix_manager->getGrandPrix(i);
         if(unlock_manager->isLocked(gp->getId())) continue;
-        widget_manager->addTextButtonWgt(WTOK_FIRSTPRIX + nId, 60, 7, gp->getName() );
+        widget_manager->addTextButtonWgt(WTOK_FIRSTPRIX + nId, 60, 7, 20, gp->getName() );
         m_gp_index.push_back(i);
         nId++;
     }   // for i
 
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 100, 1 );
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 1);
 
-    widget_manager->addTextWgt( WTOK_DESCRIPTION, 80, 7, _("No Grand Prix selected") );
-    widget_manager->setWgtTextSize(WTOK_DESCRIPTION, WGT_FNT_SML);
+    widget_manager->addTextWgt(WTOK_DESCRIPTION, 80, 7, 20, _("No Grand Prix selected"));
     widget_manager->hideWgtRect(WTOK_DESCRIPTION);
     widget_manager->breakLine();
     widget_manager->breakLine();
 
-    widget_manager->addTextWgt( WTOK_TRACKS, 60, 40, _("No Grand Prix selected"));
-    widget_manager->enableWgtScroll( WTOK_TRACKS );
-    widget_manager->setWgtYScrollSpeed( WTOK_TRACKS, -60 );
+    widget_manager->addTextWgt(WTOK_TRACKS, 60, 40, 20, _("No Grand Prix selected"));
+    widget_manager->enableWgtScroll(WTOK_TRACKS);
+    widget_manager->setWgtYScrollSpeed(WTOK_TRACKS, -60);
 
-    widget_manager->addImgWgt( WTOK_IMG, 40, 40, 0 );
-    widget_manager->setWgtColor( WTOK_IMG, WGT_BLACK );
+    widget_manager->addImgWgt(WTOK_IMG, 40, 40, 0);
+    widget_manager->setWgtColor(WTOK_IMG, WGT_BLACK);
     widget_manager->breakLine();
 
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 100, 1 );
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 1);
     widget_manager->breakLine();
 
-    widget_manager->addTextButtonWgt(WTOK_QUIT, 40, 7, _("Press <ESC> to go back") );
-    widget_manager->setWgtTextSize(WTOK_QUIT, WGT_FNT_SML);
+    widget_manager->addTextButtonWgt(WTOK_QUIT, 40, 7, 20, _("Press <ESC> to go back"));
 
     widget_manager->layout(WGT_AREA_ALL);
 }   // GrandPrixSelect

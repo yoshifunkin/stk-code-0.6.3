@@ -85,11 +85,10 @@ GrandPrixEnd::GrandPrixEnd()
 
     snprintf(output, sizeof(output), 
              _("The winner is %s!"),winning_kart->getName().c_str());
-    widget_manager->addWgt( WTOK_TITLE, 60, 10);
+    widget_manager->addWgt(WTOK_TITLE, 60, 10);
     widget_manager->showWgtRect(WTOK_TITLE);
     widget_manager->showWgtText(WTOK_TITLE);
     widget_manager->setWgtText(WTOK_TITLE, output);
-    widget_manager->setWgtTextSize(WTOK_TITLE, WGT_FNT_LRG);
     widget_manager->breakLine();
 
     m_score = new char[MAX_STR_LEN*NUM_KARTS];
@@ -124,7 +123,6 @@ GrandPrixEnd::GrandPrixEnd()
         widget_manager->showWgtText(WTOK_FIRSTKART + i);
         widget_manager->setWgtText(WTOK_FIRSTKART + i,
             (char*)(m_score + MAX_STR_LEN * i));
-        widget_manager->setWgtTextSize(WTOK_FIRSTKART + i, WGT_FNT_SML);
         widget_manager->breakLine();
     }
     const std::string WINNER_KART_NAME = race_manager->getKartName(winner_kart_id);

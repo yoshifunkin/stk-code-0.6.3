@@ -97,6 +97,8 @@ private:
 public:
           Physics          ();
          ~Physics          ();
+    static void  
+          onBulletTick     (const btDynamicsWorld*, btScalar timeStep);
     void  init             (const Vec3 &min_world, const Vec3 &max_world);
     void  addKart          (const Kart *k);
     void  addBody          (btRigidBody* b) {m_dynamics_world->addRigidBody(b);}

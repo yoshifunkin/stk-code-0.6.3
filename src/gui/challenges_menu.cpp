@@ -34,25 +34,25 @@ enum WidgetTokens
 
 ChallengesMenu::ChallengesMenu()
 {
-    widget_manager->addTitleWgt( WTOK_TITLE, 60, 10, _("Active Challenges"));
+    widget_manager->addTextWgt(WTOK_TITLE, 60, 10, 20, _("Active Challenges"));
     widget_manager->hideWgtRect(WTOK_TITLE);
     widget_manager->breakLine();
 
     m_all_challenges=unlock_manager->getActiveChallenges();
     for(int i=0; i<(int)m_all_challenges.size(); i++)
     {
-        widget_manager->addTextButtonWgt(WTOK_CHALLENGES+i, 60, 10,
-            _(m_all_challenges[i]->getName().c_str()) );
+        widget_manager->addTextButtonWgt(WTOK_CHALLENGES+i, 60, 10, 20,
+                                        _(m_all_challenges[i]->getName().c_str()));
         widget_manager->breakLine();
     }
 
-    widget_manager->addTextButtonWgt( WTOK_DESCRIPTION, 60, 30, "");
+    widget_manager->addTextButtonWgt(WTOK_DESCRIPTION, 60, 30, 20, "");
     widget_manager->deactivateWgt(WTOK_DESCRIPTION);
     widget_manager->hideWgtRect(WTOK_DESCRIPTION);
     widget_manager->breakLine();
 
-    widget_manager->addTextButtonWgt(WTOK_BACK, 50, 7,
-        _("Go back to the main menu"));
+    widget_manager->addTextButtonWgt(WTOK_BACK, 50, 7, 20,
+                                    _("Go back to the main menu"));
 
     widget_manager->layout(WGT_AREA_ALL);
 }   // ChallengesMenu

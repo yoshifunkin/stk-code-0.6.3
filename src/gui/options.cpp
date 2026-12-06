@@ -38,26 +38,25 @@ enum WidgetTokens
 Options::Options()
 {
     widget_manager->switchOrder();
-    widget_manager->addTitleWgt( WTOK_TITLE, 45, 7, _("Options") );
+    widget_manager->addTextWgt(WTOK_TITLE, 45, 7, 20, _("Options"));
     widget_manager->hideWgtRect(WTOK_TITLE);
-    widget_manager->addTextButtonWgt( WTOK_CONTROLS, 45, 7, _("Player Config") );
+    widget_manager->addTextButtonWgt(WTOK_CONTROLS, 45, 7, 20, _("Player Config"));
 
     // Don't display the fullscreen menu when called from within the race.
     // The fullscreen mode will reload all textures, reload the models,
     // ... basically creating a big mess!!  (and all of this only thanks
     // to windows, who discards all textures, ...)
-    if(!menu_manager->isSomewhereOnStack( MENUID_RACE ))
+    if(!menu_manager->isSomewhereOnStack(MENUID_RACE))
     {
-        widget_manager->addTextButtonWgt( WTOK_DISPLAY, 45, 7, _("Display") );
+        widget_manager->addTextButtonWgt(WTOK_DISPLAY, 45, 7, 20, _("Display"));
     }
 
-    widget_manager->addTextButtonWgt( WTOK_SOUND, 45, 7, _("Sound") );
+    widget_manager->addTextButtonWgt(WTOK_SOUND, 45, 7, 20, _("Sound"));
 
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 1, 7 );
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 1, 7);
 
-    widget_manager->addTextButtonWgt( WTOK_QUIT, 45, 7,
-        _("Press <ESC> to go back") );
-    widget_manager->setWgtTextSize( WTOK_QUIT, WGT_FNT_SML );
+    widget_manager->addTextButtonWgt(WTOK_QUIT, 45, 7, 20,
+        _("Press <ESC> to go back"));
 
     widget_manager->layout(WGT_AREA_ALL);
 }

@@ -66,13 +66,13 @@ HelpPageOne::HelpPageOne()
         WGT_WHITE,
         true
     );
-    widget_manager->addTextWgt( WTOK_MSG1, 50, 7,
+    widget_manager->addTextWgt(WTOK_MSG1, 50, 7, 20,
         _("Force your rivals bite *your* dust!") );
     widget_manager->breakLine();
 
-    widget_manager->addTextWgt( WTOK_MSG2, 60, 7,
+    widget_manager->addTextWgt(WTOK_MSG2, 60, 7, 20,
         _("Grab blue boxes and nitro") );
-    widget_manager->addTextWgt( WTOK_MSG3, 30, 7, _("Avoid bananas") );
+    widget_manager->addTextWgt(WTOK_MSG3, 30, 7, 20, _("Avoid bananas"));
     widget_manager->breakLine();
 
     /*Rotating 3D models*/
@@ -111,23 +111,23 @@ get stuck or fall too far, use the rescue button to get back on track."));
     widget_manager->setWgtResizeToText( WTOK_MSG4, false );
     widget_manager->breakLine();*/
 
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 100, 1);
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 1);
     widget_manager->breakLine();
 
-    widget_manager->addTextWgt(WTOK_MSG5, 80, 10,
+    widget_manager->addTextWgt(WTOK_MSG5, 80, 10, 20,
         _("The current key bindings can be seen/changed in the\nOptions->Player Config menu."));
     widget_manager->breakLine();
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 100, 1);
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 1);
     widget_manager->breakLine();
 
-    widget_manager->addTextWgt(WTOK_MSG6, 100, 17,
+    widget_manager->addTextWgt(WTOK_MSG6, 100, 17, 20,
 _("Collecting nitro allows you to get speed boosts whenever you\nwish by pressing the appropriate key. You can see your\ncurrent level of nitro in the bar at the right of the game screen."));
-    widget_manager->setWgtResizeToText( WTOK_MSG6, false);
+    widget_manager->setWgtResizeToText(WTOK_MSG6, false);
     widget_manager->breakLine();
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 100, 1);
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 1);
     widget_manager->breakLine();
 
-    widget_manager->addTextWgt(WTOK_MSG7, 87, 8,
+    widget_manager->addTextWgt(WTOK_MSG7, 87, 8, 20,
 _("If you see a button with a lock like the one to the right,\n\
 you need to complete a challenge to unlock it."));
 
@@ -135,28 +135,28 @@ you need to complete a challenge to unlock it."));
     widget_manager->setWgtLockTexture(WTOK_LOCK);
     widget_manager->breakLine();
 
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 100, 1);
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 1);
     widget_manager->breakLine();
 
     
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 100, 1);
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 1);
     widget_manager->breakLine();
     
-    widget_manager->addTextWgt(WTOK_MSG8, 87, 8,
+    widget_manager->addTextWgt(WTOK_MSG8, 87, 8, 20,
                                _("The 'sharp turn' key allows you to do sharp turns\nand have better control in tight curves"));
     widget_manager->breakLine();
     
     /*Buttons at the bottom*/
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 100, 16);
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 16);
     widget_manager->breakLine();
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 30, 7);
-    widget_manager->addTextButtonWgt(WTOK_QUIT, 40, 7,
-                                     _("Back to the menu"));
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 30, 7);
+    widget_manager->addTextButtonWgt(WTOK_QUIT, 40, 7, 20,
+                                    _("Back to the menu"));
     
-    widget_manager->addTextButtonWgt(WTOK_SECOND_PAGE, 30, 7,
-        _("Next >"));
+    widget_manager->addTextButtonWgt(WTOK_SECOND_PAGE, 30, 7, 20,
+                                    _("Next >"));
 
-    widget_manager->layout( WGT_AREA_TOP );
+    widget_manager->layout(WGT_AREA_TOP);
 }   // HelpPageOne
 
 //-----------------------------------------------------------------------------
@@ -164,8 +164,8 @@ HelpPageOne::~HelpPageOne()
 {
     widget_manager->reset();
 
-    if (m_box != NULL && m_small_nitro != NULL && m_big_nitro != NULL
-        && m_banana != NULL )
+    if(m_box != NULL && m_small_nitro != NULL && m_big_nitro != NULL
+       && m_banana != NULL)
     {
         ssgDeRefDelete(m_box);
         ssgDeRefDelete(m_small_nitro);

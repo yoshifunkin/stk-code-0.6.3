@@ -49,15 +49,15 @@ const int NetworkGUI::SERVER_NAME_MAX = 50;
 NetworkGUI::NetworkGUI()
 {
     m_num_clients = 0;
-    Widget *w=widget_manager->addTitleWgt( WTOK_TITLE, 60, 7, _("Select network mode"));
+    Widget *w=widget_manager->addTextWgt(WTOK_TITLE, 60, 7, 20, _("Select network mode"));
     widget_manager->hideWgtRect(WTOK_TITLE);
     w->setPosition(WGT_DIR_CENTER, 0.0, WGT_DIR_FROM_TOP, 0.15f);
 
-    Widget *w_prev=widget_manager->addTextButtonWgt( WTOK_CONNECT, 30, 7, _("Connect to server") );
+    Widget *w_prev=widget_manager->addTextButtonWgt(WTOK_CONNECT, 30, 7, 20, _("Connect to server"));
     widget_manager->resizeWgtToText(WTOK_CONNECT);
     w_prev->setPosition(WGT_DIR_FROM_LEFT, 0.05f, WGT_DIR_FROM_TOP, 0.25f);
 
-    w=widget_manager->addTextButtonWgt( WTOK_SERVER, 30, 7, _("Become server") );
+    w=widget_manager->addTextButtonWgt(WTOK_SERVER, 30, 7, 20, _("Become a server"));
     widget_manager->resizeWgtToText(WTOK_SERVER);
     w->setPosition(WGT_DIR_FROM_LEFT, 0.05f, NULL, 
                    WGT_DIR_UNDER_WIDGET, 0, w_prev);
@@ -66,20 +66,20 @@ NetworkGUI::NetworkGUI()
     std::ostringstream s;
     s<<user_config->m_server_address<<":"<<user_config->m_server_port;
     m_server_address=s.str();
-    w=widget_manager->addTextButtonWgt(WTOK_SERVER_ADDRESS, 50, 7, m_server_address);
+    w=widget_manager->addTextButtonWgt(WTOK_SERVER_ADDRESS, 50, 7, 20, m_server_address);
     w->setPosition(WGT_DIR_RIGHT_WIDGET, 0.05f, w_prev,
                    WGT_DIR_FROM_TOP, 0.25f, NULL);
 
-    w=widget_manager->addTextButtonWgt(WTOK_CONNECTED, 50, 20, " ");
+    w=widget_manager->addTextButtonWgt(WTOK_CONNECTED, 50, 20, 20, " ");
     w->setPosition(WGT_DIR_RIGHT_WIDGET, 0.05f, w_prev,
                    WGT_DIR_FROM_TOP, 0.25f, NULL);
     widget_manager->hideWgt(WTOK_CONNECTED);
     widget_manager->deactivateWgt(WTOK_CONNECTED);
 
-    w=widget_manager->addTextButtonWgt( WTOK_QUIT, 60, 7, _("Press <ESC> to go back") );
+    w=widget_manager->addTextButtonWgt(WTOK_QUIT, 60, 7, 20, _("Press <ESC> to go back"));
     w->setPosition(WGT_DIR_CENTER, 0, WGT_DIR_FROM_BOTTOM, 0);
 
-    w=widget_manager->addTextWgt(WTOK_MESSAGE, 30, 7, "");
+    w=widget_manager->addTextWgt(WTOK_MESSAGE, 30, 7, 20, "");
     w->setPosition(WGT_DIR_CENTER, 0, WGT_DIR_CENTER, 0);
     widget_manager->hideWgt(WTOK_MESSAGE);
 

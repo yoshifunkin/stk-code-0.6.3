@@ -184,16 +184,27 @@ void Widget::update(const float DELTA)
 //-----------------------------------------------------------------------------
 void Widget::resizeToText()
 {
-    if( !m_text.empty() )
+    if(!m_text.empty())
     {
         float left, right, bottom, top;
-        m_font->getBBoxMultiLine(m_text, (float)m_text_size, false, &left, &right, &bottom, &top);
+        const float size = (float)m_text_size * (float)user_config->m_width/800.0f;
+        m_font->getBBoxMultiLine(m_text, size, 0, &left, &right, &bottom, &top);
 
-        const int TEXT_WIDTH = (int)(right - left);
-        const int TEXT_HEIGHT = (int)(top - bottom);
 
-        if( TEXT_WIDTH > m_width ) m_width = TEXT_WIDTH;
-        if( TEXT_HEIGHT > m_height ) m_height = TEXT_HEIGHT;
+        const float WIDTH_SCALE = (float)user_config->m_width / 800.0f;
+        int padding = (int)(8.0f * WIDTH_SCALE + 0.5f);
+        if(padding < 1) padding = 1;
+        int lines = 1;
+        for(size_t i = 0; i < m_text.size(); ++i)
+        {
+            if(m_text[i] == '\n') ++lines;
+        }
+        const int TEXT_WIDTH  = (int)(right-left+0.99f) + padding*2;
+        const int TEXT_HEIGHT = (int)(top-bottom + (lines-1) * size+0.99f)
+                              +  padding*2;
+
+        if(TEXT_WIDTH > m_width) m_width = TEXT_WIDTH;
+        if(TEXT_HEIGHT > m_height) m_height = TEXT_HEIGHT;
     }
 }
 
@@ -331,6 +342,7 @@ void Widget::setTexture(const std::string& FILENAME, bool is_full_path)
     m_texture = m->getState()->getTextureHandle();
 }
 
+//-----------------------------------------------------------------------------
 /** Initialize a display list containing a rectangle that can have rounded
  *  corners, with texture coordinates to properly apply a texture
  *  map to the rectangle as though the corners were not rounded . Returns
@@ -562,11 +574,11 @@ bool Widget::createRect()
 }
 
 //-----------------------------------------------------------------------------
-void Widget::updateVariables( const float DELTA )
+void Widget::updateVariables(const float DELTA)
 {
-    if( m_enable_rotation ) m_rotation_angle += m_rotation_speed * DELTA;
+    if(m_enable_rotation) m_rotation_angle += m_rotation_speed * DELTA;
 
-    /*Handle delta time dependent features*/
+    /* Handle delta time dependent features */
     if(m_text_scale > MIN_TEXT_SCALE)
     {
         m_text_scale -= MIN_TEXT_SCALE * DELTA;
@@ -574,14 +586,14 @@ void Widget::updateVariables( const float DELTA )
     }
 
 
-    //For multilines we have to do a *very* ugly workaround for a plib
-    //bug which causes multiline strings to move to the left, at least
-    //while centering, and also gives wrong values for the size of the
-    //text when there are multiple lines. Hopefully this work around will
-    //be removed when we move away from plib; the scrolling and the other
-    //text handling should be cleaned. Also, for some reason, different
-    //positions are needed if the text is centered, and on top of that,
-    //it's not 100% exact. Sorry for the mess.
+    // For multilines we have to do a *very* ugly workaround for a plib
+    // bug which causes multiline strings to move to the left, at least
+    // while centering, and also gives wrong values for the size of the
+    // text when there are multiple lines. Hopefully this work around will
+    // be removed when we move away from plib; the scrolling and the other
+    // text handling should be cleaned. Also, for some reason, different
+    // positions are needed if the text is centered, and on top of that,
+    // it's not 100% exact. Sorry for the mess.
     size_t line_end = 0;
     int lines = 0;
 
@@ -600,10 +612,11 @@ void Widget::updateVariables( const float DELTA )
     // values to the left.
 
     float left, right;
-    m_font->getBBoxMultiLine(m_text, (float)m_text_size, false, &left, &right, NULL, NULL);
+    const float size = (float)m_text_size * (float)user_config->m_width/800.0f;
+    m_font->getBBoxMultiLine(m_text, size, false, &left, &right, NULL, NULL);
     int text_width = (int)(right - left + 0.99);
 
-    const int Y_LIMIT = lines * m_text_size + m_height;
+    const int Y_LIMIT = lines * (int)size + m_height;
 
     //A work around for yet another bug with multilines: we get the wrong
     //width when using multilines.
@@ -829,9 +842,9 @@ void Widget::draw()
             ++lines;
         } while( line_end != std::string::npos );
 
-
+        const float size = (float)m_text_size * (float)user_config->m_width/800.0f;
         float x_pos = (float)(m_scroll_pos_x - m_width * 0.5f);
-        float y_pos = - (float)m_scroll_pos_y + (lines - 1 )* m_text_size / 2;
+        float y_pos = - (float)m_scroll_pos_y + (lines - 1 )* size / 2;
 
         size_t line_start = 0;
         bool draw;
@@ -841,13 +854,15 @@ void Widget::draw()
         do
         {
             draw = true;
-            if(y_pos + m_text_size / 2 > m_height / 2 )
+            if(y_pos + size / 2 > m_height / 2 )
             {
-                if(y_pos - m_text_size / 2 >  m_height / 2) draw = false;
+                if(y_pos - size / 2 >  m_height / 2)
+                    draw = false;
             }
-            else if(y_pos + (m_height - m_text_size) / 2 < 0)
+            else if(y_pos + (m_height - size) / 2 < 0)
             {
-                if(y_pos + (m_height + m_text_size) / 2 < 0) draw = false;
+                if(y_pos + (m_height + size) / 2 < 0)
+                    draw = false;
             }
 
             line_end = m_text.find_first_of('\n', line_start);
@@ -856,13 +871,12 @@ void Widget::draw()
             {
                 glScalef(m_text_scale, m_text_scale, 1.0f);
                 m_font->PrintBold(m_text.substr(line_start, line_end - line_start).c_str(), 
-                    (float)m_text_size,
-                    x_pos, y_pos - ((float)m_text_size / 2),
-                    m_text_color, 1.0f, 1.0f);
+                                  size, x_pos, y_pos - (size / 2),
+                                  m_text_color);
                 glScalef(1.0f/m_text_scale, 1.0f/m_text_scale, 1.0f);
             }
 
-            y_pos -= m_text_size;
+            y_pos -= size;
             line_start = line_end + 1;
 
         } while( line_end != std::string::npos );

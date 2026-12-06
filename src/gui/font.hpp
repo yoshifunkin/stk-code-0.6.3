@@ -46,44 +46,39 @@ public:
     void Print      (const char *text, float size,
                      float x, float y,
                      const GLfloat* color = NULL,
-                     float scale_x=1.0f, float scale_y=1.0f,
-                     int left=-1, int right=-1, int top=-1, int bottom=-1,
-                     bool doShadow=false);
+                     int left=-1, int right=-1, int top=-1, 
+                     int bottom=-1, bool doShadow=false);
     void Print      (std::string const &text, float size,
                      float x, float y,
                      const GLfloat* color = NULL,
-                     float scale_x=1.0f, float scale_y=1.0f,
-                     int left=-1, int right=-1, int top=-1, int bottom=-1,
-                     bool doShadow=false)
+                     int left=-1, int right=-1, int top=-1,
+                     int bottom=-1,bool doShadow=false)
     {
         Print(text.c_str(), size, x, y,
-              color, scale_x, scale_y, left, right, top, bottom,
-              doShadow);
+              color, left, right, top, 
+              bottom, doShadow);
     }
 
     void PrintShadow(const char *text, float size,
                      float x, float y,
                      const GLfloat* color = NULL,
-                     float scale_x=1.0f, float scale_y=1.0f,
                      int left=-1, int right=-1, int top=-1, int bottom=-1)
     {
                      Print(text, size, x, y,
-                           color, scale_x, scale_y,
-                           left, right, top, bottom, true);
+                           color,left, right, 
+                           top, bottom, true);
     }
     void PrintBold  (std::string const &text, float size,
                      float x, float y,
                      const GLfloat* color = NULL,
-                     float scale_x=1.0f, float scale_y=1.0f,
-                     int left=-1, int right=-1, int top=-1, int bottom=-1);
+                     int left=-1, int right=-1,
+                     int top=-1, int bottom=-1);
 };
 
 int init_fonts();
 int delete_fonts();
 
 extern Font* font_gui;
-//extern Font* font_gui_cyrillic;
 extern Font* font_race;
-//extern Font* font_race_cyrillic;
 
 #endif

@@ -37,15 +37,14 @@ enum WidgetTokens
 NumPlayers::NumPlayers()
 {
     widget_manager->switchOrder();
-    widget_manager->addTextButtonWgt( WTOK_PLAYER_2, 35, 7, _("Two Players") );
-    widget_manager->addTextButtonWgt( WTOK_PLAYER_3, 35, 7, _("Three Players") );
-    widget_manager->addTextButtonWgt( WTOK_PLAYER_4, 35, 7, _("Four Players") );
+    widget_manager->addTextButtonWgt(WTOK_PLAYER_2, 35, 7, 20, _("Two Players"));
+    widget_manager->addTextButtonWgt(WTOK_PLAYER_3, 35, 7, 20, _("Three Players"));
+    widget_manager->addTextButtonWgt(WTOK_PLAYER_4, 35, 7, 20, _("Four Players"));
 
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 35, 7 );
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 35, 7);
 
-    widget_manager->addTextButtonWgt( WTOK_QUIT, 35, 7,
-        _("Press <ESC> to go back") );
-    widget_manager->setWgtTextSize( WTOK_QUIT, WGT_FNT_SML );
+    widget_manager->addTextButtonWgt(WTOK_QUIT, 35, 7, 20,
+                                   _("Press <ESC> to go back"));
 
     widget_manager->layout(WGT_AREA_ALL);
 }

@@ -33,7 +33,7 @@ StartRaceFeedback::StartRaceFeedback()
     m_is_first_frame = true;
     //Add some feedback so people know they are going to start the race
     widget_manager->reset();
-    widget_manager->addTextWgt( WTOK_MSG, 60, 7, "" );
+    widget_manager->addTextWgt(WTOK_MSG, 60, 7, 20, "");
 
     widget_manager->setWgtText(WTOK_MSG, _("Synchronising network..."));
 

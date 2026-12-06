@@ -41,55 +41,48 @@ enum WidgetTokens
 HelpPageThree::HelpPageThree()
 {
     widget_manager->switchOrder();
-    widget_manager->addTitleWgt( WTOK_TITLE, 100, 8, _("Game modes"));
+    widget_manager->addTextWgt(WTOK_TITLE, 100, 8, 20, _("Game modes"));
 
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 100, 2 );
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 2);
 
     if(!unlock_manager->isLocked("grandprix"))
     {
-        widget_manager->addTextWgt( WTOK_TXT1, 100, 15,
+        widget_manager->addTextWgt(WTOK_TXT1, 100, 15, 20,
             _("Grand Prix: Win victory points \n\
 by racing through a group of tracks,  \n\
 most points wins (shortest time in case of a tie!)          "));
-        widget_manager->setWgtTextSize( WTOK_TXT1, WGT_FNT_SML );
-        widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 100, 1 );
+        widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 1);
     }
 
-    widget_manager->addTextWgt( WTOK_TXT2, 100, 15,
+    widget_manager->addTextWgt(WTOK_TXT2, 100, 15, 20,
         _("Quick race: Pick a single track, shortest time wins.         "));
-        widget_manager->setWgtTextSize( WTOK_TXT2, WGT_FNT_SML );
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 100, 1 );
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 1);
 
-    widget_manager->addTextWgt( WTOK_TXT3, 100, 15,
+    widget_manager->addTextWgt(WTOK_TXT3, 100, 15, 20,
         _("Time Trial: Contains no powerups, so only your driving skills matter!"));
-        widget_manager->setWgtTextSize( WTOK_TXT3, WGT_FNT_SML );
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 100, 1 );
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 1);
 
     if(!unlock_manager->isLocked("followleader"))
     {
-        widget_manager->addTextWgt( WTOK_TXT4, 100, 15,
+        widget_manager->addTextWgt(WTOK_TXT4, 100, 15, 20,
             _("Follow the leader: run for second place, as the last kart\nwill be disqualified every time the counter hits zero.\n Beware : going in front of the leader will get you eliminated too!"));
-        widget_manager->setWgtTextSize( WTOK_TXT4, WGT_FNT_SML );
-        widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 100, 1 );
+        widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 1);
     }
-    widget_manager->addTextWgt( WTOK_TXT5, 100, 15,
+    widget_manager->addTextWgt( WTOK_TXT5, 100, 15, 20,
                                _("3 Strikes Battle : only in multiplayer games.\nHit others with weapons until they lose all their lives."));
-    widget_manager->setWgtTextSize( WTOK_TXT5, WGT_FNT_SML );
     
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 100, 4 );
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 4);
     
     /*Buttons at the bottom*/
     widget_manager->switchOrder();
-    widget_manager->addTextButtonWgt( WTOK_SECOND_PAGE, 30, 7,
-        _("< Back"));
-    widget_manager->setWgtTextSize( WTOK_SECOND_PAGE, WGT_FNT_SML );
+    widget_manager->addTextButtonWgt(WTOK_SECOND_PAGE, 30, 7, 20,
+                                    _("< Back"));
 
-    widget_manager->addTextButtonWgt( WTOK_QUIT, 40, 7,
+    widget_manager->addTextButtonWgt(WTOK_QUIT, 40, 7, 20,
         _("Back to the menu"));
-    widget_manager->setWgtTextSize( WTOK_QUIT, WGT_FNT_SML );
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 30, 7);
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 30, 7);
     
-    widget_manager->layout( WGT_AREA_TOP );
+    widget_manager->layout(WGT_AREA_TOP);
 }   // HelpMenu
 
 //-----------------------------------------------------------------------------

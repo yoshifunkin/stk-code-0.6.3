@@ -34,19 +34,19 @@ enum WidgetTokens
 FeatureUnlocked::FeatureUnlocked()
 {
     widget_manager->switchOrder();
-    widget_manager->addTitleWgt( WTOK_TITLE, 60, 10,
-        _("New Feature Unlocked"));
+    widget_manager->addTextWgt(WTOK_TITLE, 60, 10, 20,
+                              _("New Feature Unlocked"));
     widget_manager->hideWgtRect(WTOK_TITLE);
     
     m_new_features=unlock_manager->getUnlockedFeatures();
     assert(m_new_features.size()>0);
     unlock_manager->clearUnlocked();
 
-    widget_manager->addTextWgt( WTOK_DESCRIPTION, 60, 30,
-        m_new_features[0]->getUnlockedMessage());
+    widget_manager->addTextWgt(WTOK_DESCRIPTION, 60, 30, 20,
+                               m_new_features[0]->getUnlockedMessage());
 
-    widget_manager->addTextButtonWgt(WTOK_CONTINUE, 50, 7,
-        _("Continue"));
+    widget_manager->addTextButtonWgt(WTOK_CONTINUE, 50, 7, 20,
+                                    _("Continue"));
 
     widget_manager->layout(WGT_AREA_ALL);
 }   // FeatureUnlocked

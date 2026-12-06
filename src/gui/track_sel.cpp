@@ -51,21 +51,20 @@ TrackSel::TrackSel()
     const float arrows_x = 0.15f;
     
     Widget *prev_widget=NULL, *w;
-    w = widget_manager->addTextButtonWgt(WTOK_UP, 20, HEIGHT/2, "^");
+    w = widget_manager->addTextButtonWgt(WTOK_UP, 20, HEIGHT/2, 20, "^");
     w->setPosition(WGT_DIR_FROM_RIGHT, arrows_x, WGT_DIR_UNDER_WIDGET, 0.12f);
     prev_widget = w;
     for (unsigned int i = 0; i <m_max_entries; i++)
     {
         float offset = (float)(m_max_entries-1)/2.0f+(float)abs((int)(i-(m_max_entries-1)/2))*0.7f+1.0f;
-        w = widget_manager->addTextButtonWgt(WTOK_TRACK0+i, 40, HEIGHT, "");
-        widget_manager->setWgtTextSize(WTOK_TRACK0+i, WGT_FNT_SML);
+        w = widget_manager->addTextButtonWgt(WTOK_TRACK0+i, 40, HEIGHT, 20, "");
         w->setPosition(WGT_DIR_FROM_RIGHT, 0.03f*offset-0.12f, NULL, 
                        WGT_DIR_UNDER_WIDGET, 0.f, prev_widget);
         prev_widget = w;
     }   // for i
     widget_manager->sameWidth(WTOK_TRACK0, WTOK_TRACK0+m_max_entries-1);
 
-    w = widget_manager->addTextButtonWgt(WTOK_DOWN, 20, HEIGHT/2, "v");
+    w = widget_manager->addTextButtonWgt(WTOK_DOWN, 20, HEIGHT/2, 20, "v");
     w->setPosition(WGT_DIR_FROM_RIGHT, arrows_x, NULL, WGT_DIR_UNDER_WIDGET, 0, prev_widget);
 
     w = widget_manager->addImgWgt(WTOK_IMG0, 35, 29, 0);
@@ -74,7 +73,7 @@ TrackSel::TrackSel()
     w = widget_manager->addImgWgt(WTOK_IMG1, 35, 35, 0);
     w->setPosition(WGT_DIR_FROM_LEFT, 0.1f, NULL, WGT_DIR_UNDER_WIDGET,0, prev_widget);
     prev_widget = w;
-    w = widget_manager->addTextWgt(WTOK_AUTHOR, 60, 9, "" );
+    w = widget_manager->addTextWgt(WTOK_AUTHOR, 60, 9, 20, "" );
     widget_manager->setWgtResizeToText(WTOK_AUTHOR, true);
     widget_manager->hideWgtRect(WTOK_AUTHOR);
     

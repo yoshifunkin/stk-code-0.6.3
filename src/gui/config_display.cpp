@@ -52,11 +52,11 @@ ConfigDisplay::ConfigDisplay()
 {
     getScreenModes(); //Fill the vector m_sizes with possible resolutions
 
-    m_curr_width = m_sizes[m_curr_res].first;
+    m_curr_width  = m_sizes[m_curr_res].first;
     m_curr_height = m_sizes[m_curr_res].second;
 
     widget_manager->switchOrder();
-    widget_manager->addTitleWgt(WTOK_TITLE, 60, 7, _("Display Settings"));
+    widget_manager->addTextWgt(WTOK_TITLE, 60, 7, 20, _("Display Settings"));
     widget_manager->hideWgtRect(WTOK_TITLE);
     
     if(isBlacklisted(m_curr_width, m_curr_height))
@@ -72,17 +72,17 @@ ConfigDisplay::ConfigDisplay()
     {
         if(user_config->m_fullscreen)
         {
-            widget_manager->addTextButtonWgt(WTOK_FULLSCREEN, 60, 7,
-                _("Window mode"));
+            widget_manager->addTextButtonWgt(WTOK_FULLSCREEN, 60, 7, 20,
+                                            _("Window mode"));
         }
         else
         {
-            widget_manager->addTextButtonWgt(WTOK_FULLSCREEN, 60, 7,
-                _("Fullscreen mode"));
+            widget_manager->addTextButtonWgt(WTOK_FULLSCREEN, 60, 7, 20,
+                                            _("Fullscreen mode"));
         }
     }
 
-    widget_manager->addTextButtonWgt(WTOK_NEXT_BACKGROUND, 60, 7, _("Next background"));
+    widget_manager->addTextButtonWgt(WTOK_NEXT_BACKGROUND, 60, 7, 20, _("Next background"));
     // Soon, the display configuration menu will have 2 
     // buttons to switch background. Since not everything is set, 
     // I'll just keep these values here.
@@ -93,26 +93,24 @@ ConfigDisplay::ConfigDisplay()
     char msg [MAX_MESSAGE_LENGTH];
     //I18N: displays current resolution
     snprintf(msg, MAX_MESSAGE_LENGTH, _("Current: %dx%d"), m_curr_width, m_curr_height);
-    widget_manager->addTextWgt(WTOK_CURRENT_RES, 60, 7, msg);
+    widget_manager->addTextWgt(WTOK_CURRENT_RES, 60, 7, 20, msg);
     widget_manager->hideWgtRect(WTOK_CURRENT_RES);
 
-    widget_manager->addTextButtonWgt(WTOK_INCR_RES, 60, 7,
-        _("Increase Resolution"));
-    widget_manager->addTextButtonWgt(WTOK_DECR_RES, 60, 7,
-        _("Decrease Resolution"));
+    widget_manager->addTextButtonWgt(WTOK_INCR_RES, 60, 7, 20,
+                                    _("Increase Resolution"));
+    widget_manager->addTextButtonWgt(WTOK_DECR_RES, 60, 7, 20,
+                                    _("Decrease Resolution"));
 
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 1, 2);
-    widget_manager->addTextButtonWgt(WTOK_APPLY_RES, 60, 7, _("Apply"));
+    widget_manager->addTextButtonWgt(WTOK_APPLY_RES, 60, 7, 20, _("Apply"));
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 1, 2);
 
     widget_manager->addEmptyWgt(WTOK_CLEAR_BLACKLIST, 60, 7);
-    widget_manager->setWgtText(WTOK_CLEAR_BLACKLIST,
-        _("Clear from Blacklist"));
+    widget_manager->setWgtText(WTOK_CLEAR_BLACKLIST, _("Clear from Blacklist"));
 
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 1, 2);
 
-    widget_manager->addTextButtonWgt(WTOK_QUIT, 60, 7, _("Press <ESC> to go back"));
-    widget_manager->setWgtTextSize(WTOK_QUIT, WGT_FNT_SML);
+    widget_manager->addTextButtonWgt(WTOK_QUIT, 60, 7, 20, _("Press <ESC> to go back"));
 
     widget_manager->layout(WGT_AREA_ALL);
 }   // ConfigDisplay
@@ -165,7 +163,7 @@ void ConfigDisplay::select()
             m_curr_res = std::min(NUM_RES - 1, m_curr_res + 1);
 
             if(user_config->m_fullscreen &&
-                isBlacklisted( m_curr_width, m_curr_height))
+                isBlacklisted(m_curr_width, m_curr_height))
             {
                 showBlacklistButtons();
             }

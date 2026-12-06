@@ -47,22 +47,21 @@ DisplayResConfirm::DisplayResConfirm( const bool FROM_WINDOW_ ) :
     m_counter = 5; // Number of seconds in which to confirm
 
     widget_manager->switchOrder();
-    widget_manager->addTitleWgt( WTOK_TITLE, 70, 7,
+    widget_manager->addTextWgt(WTOK_TITLE, 70, 7, 20,
         _("Confirm Resolution Within 5 Seconds"));
     widget_manager->hideWgtRect(WTOK_TITLE);
     
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 40, 2);
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 40, 2);
 
-    widget_manager->addTextButtonWgt( WTOK_APPLY_RES, 40, 7, _("Confirm Resolution") );
+    widget_manager->addTextButtonWgt(WTOK_APPLY_RES, 40, 7, 20, _("Confirm Resolution"));
 
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 40, 2);
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 40, 2);
 
-    widget_manager->addTextButtonWgt( WTOK_QUIT, 40, 7, _("Press <ESC> to Cancel") );
-    widget_manager->setWgtTextSize( WTOK_QUIT, WGT_FNT_SML );
+    widget_manager->addTextButtonWgt(WTOK_QUIT, 40, 7, 20, _("Press <ESC> to Cancel"));
 
-    widget_manager->layout( WGT_AREA_ALL );
+    widget_manager->layout(WGT_AREA_ALL);
 
-    m_timer = SDL_AddTimer(1000,timeout,NULL);
+    m_timer = SDL_AddTimer(1000, timeout, NULL);
     if (m_timer == NULL)
     {
         std::cerr << "Warning: Timer could not be initialised!\n";

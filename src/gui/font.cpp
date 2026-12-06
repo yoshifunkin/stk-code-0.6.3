@@ -60,15 +60,14 @@ Font::~Font()
 
 // -----------------------------------------------------------------------------
 void Font::Print(const char *text, float size, float x, float y, 
-                 const GLfloat* color, float scale_x, float scale_y,
-                 int left, int right, int top, int bottom, bool doShadow)
+                 const GLfloat* color, int left, int right, int top,
+                 int bottom, bool doShadow)
 {
-    float fontScaling = user_config->m_width<800 ? ((float)user_config->m_width/800.0f)
-                                                 : 1.0f;
-    float sz = size*std::min(scale_x,scale_y)*fontScaling;
+    float fontScaling = (float)user_config->m_width/800.0f;
+    float sz = size*fontScaling;
 
     float l,r,t,b;
-    m_fnt->getBBox(text, sz, 0, &l, &r, &b, &t);
+    m_fnt->getBBox(text, size, 0, &l, &r, &b, &t);
     const float W = r-l+0.99f;
     const float H = t-b+0.99f;
 
@@ -89,7 +88,7 @@ void Font::Print(const char *text, float size, float x, float y,
     }
 
     m_text_out->begin();
-    m_text_out->setPointSize(sz);
+    m_text_out->setPointSize(size);
     if(doShadow)
     {
         m_text_out->start2f(x-2, y-2);
@@ -112,16 +111,15 @@ void Font::Print(const char *text, float size, float x, float y,
 }   // Print
 // -----------------------------------------------------------------------------
 void Font::PrintBold(const std::string &text, float size, float x, float y,
-                     const GLfloat* color, float scale_x, float scale_y,
-                     int left, int right, int top, int bottom)
+                     const GLfloat* color, int left, int right, int top,
+                     int bottom)
 {
 
-    float fontScaling = user_config->m_width<800 ? ((float)user_config->m_width/800.0f)
-                                                 : 1.0f;
-    float sz = size*std::max(scale_x,scale_y)*fontScaling;
+    float fontScaling = (float)user_config->m_width/800.0f;
+    float sz = size*fontScaling;
 
     float l,r,t,b;
-    getBBoxMultiLine(text, sz, 0, &l, &r, &b, &t);
+    getBBoxMultiLine(text, size, 0, &l, &r, &b, &t);
     const float W = r-l+0.99f;
     const float H = t-b+0.99f;
 
@@ -142,7 +140,7 @@ void Font::PrintBold(const std::string &text, float size, float x, float y,
     }
 
     m_text_out->begin();
-    m_text_out->setPointSize((float)sz);
+    m_text_out->setPointSize(size);
 
     // print shadow
     // ------------

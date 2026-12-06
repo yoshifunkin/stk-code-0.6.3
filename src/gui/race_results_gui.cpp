@@ -56,7 +56,7 @@ RaceResultsGUI::RaceResultsGUI()
     // server does all the game mode selection etc.
     if(network_manager->getMode()==NetworkManager::NW_CLIENT)
     {
-        Widget *w=widget_manager->addTextButtonWgt( WTOK_CONTINUE, 60, 7, _("OK") );
+        Widget *w=widget_manager->addTextButtonWgt(WTOK_CONTINUE, 60, 7, 20, _("OK"));
         w->setPosition(WGT_DIR_CENTER, 0, NULL, WGT_DIR_UNDER_WIDGET, 0.1f, bottom_of_list);
     }
     else
@@ -66,34 +66,34 @@ RaceResultsGUI::RaceResultsGUI()
         // then display the whole menu.
         if(unlock_manager->getUnlockedFeatures().size()>0)
         {
-            Widget *w=widget_manager->addTextButtonWgt( WTOK_CONTINUE, 60, 7, _("Continue") );
+            Widget *w=widget_manager->addTextButtonWgt(WTOK_CONTINUE, 60, 7, 20, _("Continue"));
             w->setPosition(WGT_DIR_CENTER, 0, NULL, WGT_DIR_UNDER_WIDGET, 0.1f, bottom_of_list);
         } else
         {
             Widget *w;
             if(race_manager->getMajorMode()==RaceManager::MAJOR_MODE_GRAND_PRIX)
             {
-                w=widget_manager->addTextButtonWgt( WTOK_CONTINUE, 60, 7, _("Continue Grand Prix"));
+                w=widget_manager->addTextButtonWgt(WTOK_CONTINUE, 60, 7, 20, _("Continue Grand Prix"));
             }
             else
             {
-                w=widget_manager->addTextButtonWgt( WTOK_SETUP_NEW_RACE, 60, 7, _("Setup New Race"));
+                w=widget_manager->addTextButtonWgt(WTOK_SETUP_NEW_RACE, 60, 7, 20, _("Setup New Race"));
             }
             w->setPosition(WGT_DIR_CENTER, 0.0, NULL, WGT_DIR_UNDER_WIDGET, 0, bottom_of_list);
             Widget *w_prev = w;
             if(race_manager->getMajorMode()==RaceManager::MAJOR_MODE_GRAND_PRIX)
             {
-                w=widget_manager->addTextButtonWgt ( WTOK_CONTINUE_GP, 60, 7, _("Back to the main menu"));
+                w=widget_manager->addTextButtonWgt(WTOK_CONTINUE_GP, 60, 7, 20, _("Back to the main menu"));
             }
             else
             {
-            w=widget_manager->addTextButtonWgt( WTOK_RESTART_RACE, 60, 7, _("Race in this track again"));
+            w=widget_manager->addTextButtonWgt(WTOK_RESTART_RACE, 60, 7, 20, _("Race in this track again"));
             }
             w->setPosition(WGT_DIR_CENTER, 0.0, NULL, WGT_DIR_UNDER_WIDGET, 0, w_prev);
             w_prev = w;
             if(race_manager->getMajorMode()==RaceManager::MAJOR_MODE_SINGLE)
             {
-                w=widget_manager->addTextButtonWgt( WTOK_CONTINUE, 60, 7, _("Back to the main menu"));
+                w=widget_manager->addTextButtonWgt( WTOK_CONTINUE, 60, 7, 20, _("Back to the main menu"));
                 w->setPosition(WGT_DIR_CENTER, 0, NULL, WGT_DIR_UNDER_WIDGET, 0, w_prev);
             }
         }   // if !unlock_manager has something unlocked*/
@@ -106,7 +106,7 @@ RaceResultsGUI::RaceResultsGUI()
 
 Widget *RaceResultsGUI::displayRaceResults()
 {
-    Widget *w_prev=widget_manager->addTextWgt(WTOK_RESULTS, 5, 7, _("Race results"));
+    Widget *w_prev=widget_manager->addTextWgt(WTOK_RESULTS, 5, 7, 20, _("Race results"));
     widget_manager->hideWgtRect(WTOK_RESULTS);
     w_prev->setPosition(WGT_DIR_FROM_LEFT, 0.01f, NULL, WGT_DIR_FROM_TOP, 0.01f, NULL);
 
@@ -134,7 +134,7 @@ Widget *RaceResultsGUI::displayRaceResults()
     const HighscoreEntry *hs = RaceManager::getWorld()->getHighscores();
     if(hs != NULL)
     {
-        w_prev=widget_manager->addTextWgt(WTOK_HIGHSCORES, 5, 7, _("Highscores"));
+        w_prev=widget_manager->addTextWgt(WTOK_HIGHSCORES, 5, 7, 20, _("Highscores"));
         widget_manager->hideWgtRect(WTOK_HIGHSCORES);
         w_prev->setPosition(WGT_DIR_FROM_RIGHT, 0.01f, NULL, WGT_DIR_FROM_TOP, 0.01f, NULL);
         
@@ -152,7 +152,7 @@ Widget *RaceResultsGUI::displayRaceResults()
             sprintf((char*)(highscores + MAX_STR_LEN * i),
                     "%s: %3d:%02d.%01d", name.c_str(), MINS, SECS, TENTHS);
             
-            Widget *w=widget_manager->addTextWgt(WTOK_FIRST_HIGHSCORE + i, 5, 7,
+            Widget *w=widget_manager->addTextWgt(WTOK_FIRST_HIGHSCORE + i, 5, 7, 20,
                                                  (char*)(highscores+MAX_STR_LEN*i));
             w->setPosition(WGT_DIR_FROM_RIGHT, 0.05f, NULL, WGT_DIR_UNDER_WIDGET, 0, w_prev);
             w_prev=w;
@@ -180,7 +180,12 @@ Widget *RaceResultsGUI::displayKartList(Widget *w_prev, int *order, float horizo
         if(order[i] == -1) continue;
         
         const Kart *current_kart = race_manager->getKart(order[i]);
-        const std::string& kart_name = current_kart->getName();
+        const unsigned int NUM_PLAYERS = race_manager->getNumPlayers();
+        std::string player_name;
+        for(unsigned int pla=0; pla<NUM_PLAYERS; ++pla)
+            player_name = user_config->m_player[pla].getName();
+        const std::string& kart_name = current_kart->isPlayerKart() ? player_name
+                                     : current_kart->getName();
         char sTime[20]; sTime[0]=0;
         const float T = current_kart->getFinishTime();
 
@@ -193,13 +198,13 @@ Widget *RaceResultsGUI::displayKartList(Widget *w_prev, int *order, float horizo
             const int prev_score = race_manager->getKartPrevScore(order[i]);
             const int new_score = race_manager->getKartScore(order[i]);
 
-            sprintf((char*)(score + MAX_STR_LEN * i), "#%d. %s (%d + %d = %d)",
+            sprintf((char*)(score + MAX_STR_LEN * i), "#%d. %s: (%d + %d = %d)",
                 current_kart->getPosition(), kart_name.c_str(),// sTime,
                 prev_score, (new_score - prev_score), new_score);
         }
         else
         {
-            sprintf((char*)(score + MAX_STR_LEN * i), "%d. %s %s",
+            sprintf((char*)(score + MAX_STR_LEN * i), "%d. %s: %s",
                     current_kart->getPosition(), kart_name.c_str(), sTime);
         }
 
@@ -209,7 +214,7 @@ Widget *RaceResultsGUI::displayKartList(Widget *w_prev, int *order, float horizo
 
         image->setPosition(WGT_DIR_FROM_LEFT, horizontal, NULL, 
                            WGT_DIR_UNDER_WIDGET, 0.0f, w_prev);
-        Widget *w=widget_manager->addTextWgt(WTOK_FIRST_RESULT + kart_id, 6, 7,
+        Widget *w=widget_manager->addTextWgt(WTOK_FIRST_RESULT + kart_id, 6, 7, 20,
                                              (char*)(score + MAX_STR_LEN * i));
         w->setPosition(WGT_DIR_RIGHT_WIDGET, 0.0f, image,
                        WGT_DIR_UNDER_WIDGET, 0.0f, w_prev);

@@ -164,7 +164,7 @@ class Widget
 
     bool m_enable_text;
     std::string m_text;
-    WidgetFontSize m_text_size;
+    int m_text_size;
     Font *m_font;
     const GLfloat *m_text_color;
 
@@ -236,8 +236,8 @@ public:
                      const Widget *w_hori,
                      WidgetDirection vertical,   float percentage_vertical,
                      const Widget *w_verti);
-    void resizeToText();   //This checks if the widget is smaller than the
-                           //text, and if so, changes the width and height.
+    void resizeToText();   // This resizes to widget around the text and 
+                           // adds a padding.
 
 };
 

@@ -111,7 +111,7 @@ CharSel::CharSel(int whichPlayer)
     char heading[MAX_MESSAGE_LENGTH];
     snprintf(heading, sizeof(heading), _("Player %d, choose a driver"),
              m_player_index + 1);
-    widget_manager->addTitleWgt( WTOK_TITLE, 100, 10, heading );
+    widget_manager->addTextWgt(WTOK_TITLE, 100, 10, 20, heading);
     widget_manager->hideWgtRect(WTOK_TITLE);
     widget_manager->breakLine();
 
@@ -120,7 +120,7 @@ CharSel::CharSel(int whichPlayer)
 
     const int HEIGHT = 10;
     widget_manager->addEmptyWgt(WTOK_EMPTY_UP, computeIndent(0), HEIGHT/2);
-    widget_manager->addTextButtonWgt(WTOK_UP, 20, HEIGHT/2, "^");
+    widget_manager->addTextButtonWgt(WTOK_UP, 20, HEIGHT/2, 20, "^");
     widget_manager->breakLine();
 
     for (unsigned int i = 0; i < m_max_entries; i++)
@@ -134,17 +134,16 @@ CharSel::CharSel(int whichPlayer)
         widget_manager->addEmptyWgt(WTOK_EMPTY0+i, computeIndent(i), HEIGHT );
         widget_manager->addImgButtonWgt(WTOK_RACER0 + i, 8, HEIGHT,
                                         kp->getIconFile() );
-        widget_manager->addTextButtonWgt(WTOK_NAME0+i, 30, HEIGHT, "");
-        widget_manager->setWgtTextSize(WTOK_NAME0+i, WGT_FNT_SML);
+        widget_manager->addTextButtonWgt(WTOK_NAME0+i, 30, HEIGHT, 20, "");
         widget_manager->breakLine();
     }
 
     widget_manager->addEmptyWgt(WTOK_EMPTY_DOWN, computeIndent(m_max_entries), HEIGHT/2);
-    widget_manager->addTextButtonWgt(WTOK_DOWN, 20, HEIGHT/2, "v");
+    widget_manager->addTextButtonWgt(WTOK_DOWN, 20, HEIGHT/2, 20, "v");
 
     switchGroup();  // select all karts from the currently selected group
 
-    Widget *w=widget_manager->addTextWgt(WTOK_MESSAGE, 30, 7, "");
+    Widget *w=widget_manager->addTextWgt(WTOK_MESSAGE, 30, 7, 20, "");
     w->setPosition(WGT_DIR_CENTER, 0, WGT_DIR_CENTER, 0);
     if(network_manager->getMode()==NetworkManager::NW_CLIENT)
         widget_manager->setWgtText(WTOK_MESSAGE, _("Waiting for server"));

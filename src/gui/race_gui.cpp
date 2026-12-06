@@ -413,7 +413,7 @@ void RaceGUI::drawPlayerIcons(const KartIconDisplayInfo* info)
             y += 5*minRatio;
         
         float offset_y = kart->isPlayerKart() ? 10*minRatio : 5*minRatio;
-        float offset_x = pos == 1 ? -3*minRatio : 5*minRatio;
+        float offset_x = pos == 1 ? -5*minRatio : 5*minRatio;
 
         GLfloat COLOR[] = {info[i].r, info[i].g, info[i].b, 1.0f};
         glDisable(GL_CULL_FACE);
@@ -465,23 +465,23 @@ void RaceGUI::drawPlayerIcons(const KartIconDisplayInfo* info)
                 glDisable(GL_CULL_FACE);
                 char str[256];
                 sprintf(str, "%d", pos);
-                    font_race->PrintShadow(str, 28*minRatio, x-3*minRatio, y-4*minRatio);
+                    font_race->PrintShadow(str, 28*minRatio, x-3*minRatio, y);
                 if(pos == 1)
                     font_race->PrintShadow("st", (15*minRatio),
-                                           x-7*minRatio + (17*minRatio),
-                                           y-7*minRatio + (17*minRatio));
+                                           x-5*minRatio + (17*minRatio),
+                                           y-5*minRatio + (17*minRatio));
                 else if(pos == 2)
                     font_race->PrintShadow("nd", (15*minRatio),
-                                           x-7*minRatio + (17*minRatio),
-                                           y-7*minRatio + (17*minRatio));
+                                           x-5*minRatio + (17*minRatio),
+                                           y-5*minRatio + (17*minRatio));
                 else if(pos == 3)
                     font_race->PrintShadow("rd", (15*minRatio),
-                                           x-7*minRatio + (17*minRatio),
-                                           y-7*minRatio + (17*minRatio));
+                                           x-5*minRatio + (17*minRatio),
+                                           y-5*minRatio + (17*minRatio));
                 else
                     font_race->PrintShadow("th", (15*minRatio),
-                                           x-7*minRatio + (17*minRatio),
-                                           y-7*minRatio + (17*minRatio));
+                                           x-6*minRatio + (17*minRatio),
+                                           y-5*minRatio + (17*minRatio));
             }
         }
     } // next kart
@@ -506,7 +506,7 @@ void RaceGUI::drawPowerupIcons(Kart* player_kart, int offset_x, int offset_y,
     if(n<1) n=1;
 
     float nSize = 64*ratio_y;
-    float width = nSize+((n-1)*(30.0f*minRatio));
+    float width = nSize+((n-1)*(30.0f*ratio_y));
 
     // Originally the hardcoded sizes were 320-32 and 400.
     float x = (float)(offset_x + ((800/2)*ratio_x)-(width/2));
@@ -517,7 +517,7 @@ void RaceGUI::drawPowerupIcons(Kart* player_kart, int offset_x, int offset_y,
     glColor4f(1,1,1,1);
     for(int i=0; i<n; i++)
     {
-        float x2=x+i*(minRatio*30);
+        float x2=x+i*(ratio_y*30);
         glTexCoord2f(0, 0); glVertex2f(x2,       y);
         glTexCoord2f(1, 0); glVertex2f(x2+nSize, y);
         glTexCoord2f(1, 1); glVertex2f(x2+nSize, y+nSize);
@@ -898,7 +898,7 @@ void RaceGUI::drawAllMessages(Kart* player_kart, int offset_x, int offset_y,
         GLfloat const COLORS[] = {msg.m_red/255.0f, msg.m_green/255.0f, msg.m_blue/255.0f, 255.0f};
         font_race->Print(msg.m_message.c_str(), msg.m_font_size*minRatio, 
                          (float)Font::CENTER_OF_SCREEN, y,
-                         COLORS, 1.0f, 1.0f, offset_x, (int)(offset_x+(800*ratio_x)));
+                         COLORS, offset_x, (int)(offset_x+(800*ratio_x)));
         // Add 20% of font size as space between the lines
         y-=(msg.m_font_size*12/10)*minRatio;
         

@@ -44,9 +44,9 @@ class WidgetManager
                        //definition, widgets are supposed to be interactive).
 
         //The percentages for the widget's rect
-        int min_width;
-        int min_height;
-        int min_radius;
+        float min_width, 
+              min_height;
+        int   min_radius;
 
         //The last given preset scroll position is stored, to restore it in
         //case that the text is changed it needs to be restored.
@@ -131,27 +131,28 @@ class WidgetManager
 public:
     int findId(const int TOKEN) const;
 private:
+    void setWgtTextSize(const int TOKEN, const int SIZE);
 
-    int calcLineWidth( const int POS );
-    int calcLineHeight( const int POS );
-    int calcColumnWidth( const int POS );
-    int calcColumnHeight( const int POS );
+    int calcLineWidth(const int POS);
+    int calcLineHeight(const int POS);
+    int calcColumnWidth(const int POS);
+    int calcColumnHeight(const int POS);
 
     //These get* functions return the same thing as the above functions, but
     //they modify pos and set it to the position of the last element
-    int getLineWidth( int& pos);
-    int getLineHeight( int& pos );
-    int getColumnWidth( int& pos );
-    int getColumnHeight( int& pos );
+    int getLineWidth(int& pos);
+    int getLineHeight(int& pos);
+    int getColumnWidth(int& pos);
+    int getColumnHeight(int& pos);
 
-    int calcLineX( const int POS );
-    int calcColumnX( const int POS );
+    int calcLineX(const int POS);
+    int calcColumnX(const int POS);
 
     int calcWidth();
     int calcHeight();
 
-    bool layoutLine( int& x, int& y, int& pos );
-    bool layoutColumn( int& x, int& y, int& pos );
+    bool layoutLine(int& x, int& y, int& pos);
+    bool layoutColumn(int& x, int& y, int& pos);
 
     int findLeftWidget(const int START_WGT) const;
     int findRightWidget(const int START_WGT) const;
@@ -169,7 +170,7 @@ public:
     WidgetManager();
     ~WidgetManager();
 
-    bool isEmpty() { return m_widgets.empty(); }
+    bool isEmpty() {return m_widgets.empty();}
 
     Widget *addWgt
     (
@@ -194,17 +195,17 @@ public:
                    //layout functions. Besides the conditions under the other
                    //layour() function fails, itm ay also fail if no previous
                    //call to the layout(POSITION) function has been done.
-    bool layout( const WidgetArea POSITION );
+    bool layout(const WidgetArea POSITION);
 
     //TODO: make all get functions const
-    int getSelectedWgt() const { return m_selected_wgt_token; }
+    int getSelectedWgt() const {return m_selected_wgt_token;}
     void setSelectedWgt(const int TOKEN);
 
     /** Checks if the selected widget changed since the last call to update() */
-    bool selectionChanged() const { return m_selection_change; }
+    bool selectionChanged() const {return m_selection_change;}
 
     /** Forces the changed selection mode. */
-    void setSelectionChanged()    { m_selection_change = true; }
+    void setSelectionChanged()    {m_selection_change = true;}
 
     /* Macro functions. They are widgets with special predefined values. */
 
@@ -212,25 +213,23 @@ public:
     Widget *addEmptyWgt     (const int TOKEN, const int MIN_WIDTH, 
                              const int MIN_HEIGHT) {return addWgt(TOKEN,MIN_WIDTH,MIN_HEIGHT);}
 
-    //Widget that adds visible rect & text, rounded corners with 20% radius,
-    //sets the text, and large font
-    Widget *addTitleWgt     (const int TOKEN, const int MIN_WIDTH, 
-                             const int MIN_HEIGHT, const std::string TEXT);
-
-    //Widget that adds visible rect & text, rounded corners with 20% radius,
-    //and sets the text
+    // Widget that adds visible rect & text, rounded corners with 20% radius,
+    // sets the text
     Widget *addTextWgt      (const int TOKEN, const int MIN_WIDTH, 
-                             const int MIN_HEIGHT, const std::string TEXT);
+                             const int MIN_HEIGHT, const int TEXT_SIZE,
+                             const std::string TEXT);
 
-    //Widget that adds visible rect & text, rounded corners with 20% radius,
-    //sets the text and is selectable
+    // Widget that adds visible rect & text, rounded corners with 20% radius,
+    // sets the text and is selectable
     Widget *addTextButtonWgt(const int TOKEN, const int MIN_WIDTH, 
-                             const int MIN_HEIGHT, const std::string TEXT);
+                             const int MIN_HEIGHT, const int TEXT_SIZE,
+                             const std::string TEXT);
 
     //Widget that adds visible rect & image, white rect, 5% black
     //border, and sets the texture
     Widget *addImgWgt       (const int TOKEN, const int MIN_WIDTH,
                              const int MIN_HEIGHT, const int IMG);
+
     Widget *addImgWgt       (const int TOKEN, const int MIN_WIDTH, 
                              const int MIN_HEIGHT, const char* FILENAME);
 
@@ -238,16 +237,17 @@ public:
     //gray rect and texture
     Widget *addImgButtonWgt (const int TOKEN, const int MIN_WIDTH, 
                              const int MIN_HEIGHT, const int IMG);
+
     Widget *addImgButtonWgt (const int TOKEN, const int MIN_WIDTH,
                              const int MIN_HEIGHT,const std::string& FILENAME);
 
     /* On/off widget switch features. They are all disabled/hidden initially. */
-    void setInitialActivationState( const bool ACTIVE);
+    void setInitialActivationState(const bool ACTIVE);
 
     void setInitialRectState(const bool SHOW,const WidgetArea ROUND_CORNERS,
                              const int RADIUS,const GLfloat* const COLOR);
 
-    void setInitialTextureState(const bool SHOW, const int TEXTURE );
+    void setInitialTextureState(const bool SHOW, const int TEXTURE);
 
     void setInitialBorderState
     (
@@ -306,7 +306,7 @@ public:
     void hideWgt(const int t) {hideWgtRect(t); hideWgtText(t);}
     void hideWgt(int t0, int t2) {for(int i=t0; i<=t2; hideWgt(i++));}
     void showWgt(const int t) {showWgtRect(t); showWgtText(t);}
-    void showWgt(int t0, int t2) {for(int i=t0; i<=t2; showWgt(i++));}
+    void showWgt(int t0, int t2) {for (int i=t0; i<=t2; showWgt(i++));}
     void hideWgtRect(const int TOKEN);
 
     void setWgtBorderColor(const int TOKEN, const GLfloat* const COLOR);
@@ -321,46 +321,45 @@ public:
     void showWgtTexture(const int TOKEN);
     void hideWgtTexture(const int TOKEN);
 
-    void setWgtText( const int TOKEN, const char* TEXT );
-    void setWgtText( const int TOKEN, const std::string TEXT );
-    void setWgtTextSize( const int TOKEN, const WidgetFontSize SIZE );
-    void setWgtFont( const int TOKEN, const WidgetFont FONT );
-    void setWgtTextColor( const int TOKEN, const GLfloat* const COLOR );
-    void setWgtResizeToText( const int TOKEN, const bool RESIZE );
-    void showWgtText( const int TOKEN );
-    void hideWgtText( const int TOKEN );
-    void resizeWgtToText( const int TOKEN );
+    void setWgtText(const int TOKEN, const char* TEXT);
+    void setWgtText(const int TOKEN, const std::string TEXT);
+    void setWgtFont(const int TOKEN, const WidgetFont FONT);
+    void setWgtTextColor(const int TOKEN, const GLfloat* const COLOR);
+    void setWgtResizeToText(const int TOKEN, const bool RESIZE);
+    void showWgtText(const int TOKEN);
+    void hideWgtText(const int TOKEN);
+    void resizeWgtToText(const int TOKEN);
     void reloadFonts();
 
     //FIXME: change to enableWgtScrolling, since it enables or disables
     //FIXME: maybe all that enabling the scrolling should do, is to allow
     //players to lower/raise it?
     //only the scrolling movement, not setting the scrolling position.
-    void enableWgtScroll( const int TOKEN );
-    void disableWgtScroll( const int TOKEN );
-    void setWgtXScrollPos( const int TOKEN, const WidgetScrollPos POS );
-    void setWgtYScrollPos( const int TOKEN, const WidgetScrollPos POS );
-    void setWgtXScrollSpeed( const int TOKEN, const int SPEED );
-    void setWgtYScrollSpeed( const int TOKEN, const int SPEED );
+    void enableWgtScroll(const int TOKEN);
+    void disableWgtScroll(const int TOKEN);
+    void setWgtXScrollPos(const int TOKEN, const WidgetScrollPos POS);
+    void setWgtYScrollPos(const int TOKEN, const WidgetScrollPos POS);
+    void setWgtXScrollSpeed(const int TOKEN, const int SPEED);
+    void setWgtYScrollSpeed(const int TOKEN, const int SPEED);
 
-    void enableWgtRotation( const int TOKEN );
-    void disableWgtRotation( const int TOKEN );
-    void setWgtRotationAngle( const int TOKEN, const float ANGLE );
-    void setWgtRotationSpeed( const int TOKEN, const int SPEED );
+    void enableWgtRotation(const int TOKEN);
+    void disableWgtRotation(const int TOKEN);
+    void setWgtRotationAngle(const int TOKEN, const float ANGLE);
+    void setWgtRotationSpeed(const int TOKEN, const int SPEED);
 
-    void showWgtTrack( const int TOKEN );
-    void hideWgtTrack( const int TOKEN );
-    void setWgtTrackNum( const int TOKEN, const int TRACK );
+    void showWgtTrack(const int TOKEN);
+    void hideWgtTrack(const int TOKEN);
+    void setWgtTrackNum(const int TOKEN, const int TRACK);
 
     /* Activated widget features. */
-    void pulseWgt( const int TOKEN ) const;
+    void pulseWgt(const int TOKEN) const;
 
     /* Convenience widget functions. */
     void lightenWgtColor(const int TOKEN);
     void darkenWgtColor(const int TOKEN);
 
     /* Input device handling. */
-    int handlePointer( const int X, const int Y );
+    int handlePointer(const int X, const int Y);
     int handleLeft();
     int handleRight();
     int handleUp();
