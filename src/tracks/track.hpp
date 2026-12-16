@@ -48,10 +48,12 @@ private:
     static Track*            m_track;
     LinearWorld*             m_world;
     float                    m_gravity;
+    float                    m_total_distance;
     std::string              m_ident;
     std::string              m_screenshot;
     std::string              m_top_view;
     std::vector<MusicInformation*> m_music;
+    float                    m_start_distance;
     std::vector<float>       m_start_x, 
                              m_start_y, 
                              m_start_z, 
@@ -107,11 +109,11 @@ public:
     sgVec4      m_specular_col;
     sgVec4      m_diffuse_col;
 
-    //FIXME: Maybe the next 4 vectors should be inside an struct and be used
-    //from a vector of structs?
-    //FIXME: should the driveline be set as a sgVec2?
-    //Left and Right drivelines for overhead map rendering.
-    //(Should probably be private as they are only used internally right now)
+    // FIXME: Maybe the next 4 vectors should be inside an struct and be used
+    // from a vector of structs?
+    // FIXME: should the driveline be set as a sgVec2?
+    // Left and Right drivelines for overhead map rendering.
+    // (Should probably be private as they are only used internally right now)
     std::vector<Vec3>    m_left_driveline, 
                          m_right_driveline, 
                          m_driveline;
@@ -129,8 +131,6 @@ public:
     Vec3 m_driveline_min;
     Vec3 m_driveline_max;
 
-
-    float m_total_distance;
     static const float NOHIT;
 
                        Track              (std::string filename);

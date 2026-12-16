@@ -10,12 +10,15 @@ modified by M. Gagnon"))
  (screenshot     "sshot-lighthouse.rgb")
  (topview        "topview-lighthouse.rgb")
  (groups         "Standard")
+ 
  (use-fog        #t)
+ (sun-position   55.72 -9.8 25.24)
  (fog-color      0.0  0.54  0.5  0.43)
  (fog-density    0.009) 
  (fog-start      100) 
  (fog-end        300)
- (sun-position   55.72 -9.8 25.24 )
+
+ (start-distance          11)
  (camera-final-position  -10 25 3 )
  (camera-final-hpr       -140 -7 0)
  

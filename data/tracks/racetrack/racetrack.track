@@ -8,6 +8,7 @@
  (screenshot  "racetrack_screenshot.rgb")
  (topview     "racetrack_topview.rgb")
  (groups      "Standard")
+ (start-distance         7)
  (camera-final-position  5 20 3)
  (camera-final-hpr       150 -10 0)
 )

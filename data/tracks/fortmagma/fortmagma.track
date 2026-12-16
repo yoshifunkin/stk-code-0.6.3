@@ -8,6 +8,7 @@
  (screenshot  "sshot-fortmagma.rgb")
  (topview     "topview-fortmagma.rgb")
  (groups      "Standard")
+ (start-distance         5)
  (camera-final-position  5 80 10)
  (camera-final-hpr       180 2 0)
 )

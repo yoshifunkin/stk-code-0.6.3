@@ -18,6 +18,7 @@
 #include "modes/linear_world.hpp"
  
 #include <sstream>
+#include <vector>
 
 #include "audio/sound_manager.hpp"
 #include "gui/menu_manager.hpp"
@@ -216,22 +217,29 @@ void LinearWorld::update(float delta)
 #ifdef DEBUG
     // FIXME: Debug output in case that the double position error
     // occurs again. It can most likely be removed.
-    int pos_used[10];
-    for(int i=0; i<10; i++) pos_used[i]=-99;
+    std::vector<int> pos_used(kart_amount + 1, -99);
     for(unsigned int i=0; i<kart_amount; i++)
     {
-        if(pos_used[m_kart[i]->getPosition()]!=-99)
+        const int position = m_kart[i]->getPosition();
+        if(position < 1 || position > (int)kart_amount)
         {
-            for(unsigned int j =0; j<kart_amount; j++)
-            {
-                printf("j %d pos %d finished %d laps %d distance %f\n",
-                        j, m_kart[j]->getPosition(),
-                        m_kart[j]->hasFinishedRace(),
-                        m_kart_info[j].m_race_lap,
-                        getDistanceDownTrackForKart(m_kart[j]->getWorldKartId()));
-            }
+            printf("Invalid kart position %d for kart %u\n", position, i);
         }
-        pos_used[m_kart[i]->getPosition()]=i;
+        else
+        {
+            if(pos_used[position] != -99)
+            {
+                for(unsigned int j =0; j<kart_amount; j++)
+                {
+                    printf("j %d pos %d finished %d laps %d distance %f\n",
+                            j, m_kart[j]->getPosition(),
+                            m_kart[j]->hasFinishedRace(),
+                            m_kart_info[j].m_race_lap,
+                            getDistanceDownTrackForKart(m_kart[j]->getWorldKartId()));
+                }
+            }
+            pos_used[position] = i;
+        }
     }
 #endif
 

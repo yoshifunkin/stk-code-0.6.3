@@ -10,6 +10,8 @@ modified by M. Gagnon"))
  (screenshot             "sshot-beach.rgb")
  (topview                "topview-beach.rgb")
  (groups                 "Standard")
+ 
+ (start-distance         4)
  (camera-final-position  -5 12 3)
  (camera-final-hpr       -150 -10 0)
 )

@@ -16,7 +16,8 @@
  (fog-start    25000.0)
  (fog-end      50000.0)
  (fog-density    0.001)
- 
+
+ (start-distance         11)
  (camera-final-position  0 20 3)
  (camera-final-hpr       180 -7 0)
  

@@ -63,6 +63,7 @@ Track::Track(std::string filename_)
     m_top_view         = "";
     m_version          = 0;
     m_default_laps     = 3;
+    m_start_distance   = 1.5f;
     m_has_final_camera = false;
     m_is_arena         = false;
     m_track            = this;
@@ -390,7 +391,7 @@ int Track::spatialToTrack
     }
 
     sgVec3 line_eqn;
-    sgVec2 tmp;
+    sgVec3 tmp;
 
     sgMake2DLine(line_eqn, m_driveline[p1].toFloat(), m_driveline[p2].toFloat());
 
@@ -444,34 +445,111 @@ btTransform Track::getStartTransform(unsigned int pos) const
     }
     else
     {
-        // sometimes the first kart would be too close
-        // to the first driveline point and not to the last one -->
-        // This kart would not get any lap counting done in the first
-        // lap! Therefore an offset is substracted from its Y location,
-        // and this offset is calculated based on the drivelines
-        float offset = 1.5f;
-        if(m_left_driveline[0].getY() > 0 || m_right_driveline[0].getY() > 0)
-            offset += std::max(m_left_driveline[0].getY(), m_right_driveline[0].getY());
-        
-        // FIXME: Wrong calculation of start positions: uses the center point of the model
-        // instead of the center point between right and left drivelines (i.e, in The Island
-        // track, if you delete the start settings, karts will spawn under the track, because
-        // the center of the model is not on the start of the track but on the left). Every kart
-        // is located in a sector (which is a fragment of the track, known as a quad in STK 0.7)
-        // which means that, for the new calculation, we will need to use karts positions,
-        // sectors, and rotation of the point we found for the kart in that sector. 
-        orig.setX(pos<m_start_x.size() ? m_start_x[pos] : ((pos%2==0)? +1.5f : -1.5f));
-        orig.setY(pos<m_start_y.size() ? m_start_y[pos] : -1.5f*pos-offset);
-        orig.setZ(pos<m_start_z.size() ? m_start_z[pos] :  1.0f);
+        // We once used to compute the start positions by placing
+        // karts around (0,0,0) and decrease the y offset of each kart 
+        // by 1.5 and do the same for x axis, but this would result in 
+        // bad start positions because the world coordinates doesn't 
+        // define the starting point of a track, but rather the origin
+        // of this track (e.g, The Island's (0,0,0), is under the track).
 
+        const int DRIVELINE_SIZE = m_driveline.size();
+        assert(DRIVELINE_SIZE >= 2);
         
+        // Now, we take a different approach:
+        // We calculate the direction of the start line (from sector 0
+        // to sector 1), so we can estimate on which part of the track
+        // is the lowest point, compared to the center point.
+        // Here is an example:
+        //
+        //             /\                     /\
+        //             ||                     ||
+        //             ||                     ||
+        //             ||                     ||
+        //             ||                     ||     _--R0
+        //             ||                     || __--    
+        //       L0====C0====R0            __-C0-    
+        //             ||               _--   || 
+        //             ||           L0--      || 
+        //             ||                     || 
+        //             ||                     || 
+        //             ||                     || 
+        //
+        // Let's suppose that our road is a straight path. You can
+        // have a straight start line, as you can also have a rotated
+        // start line, which would end up in having a point that's
+        // before the center point. So we need to calculate this point
+        // before we calculate the distance between the first kart.
+        
+        float start_x = m_driveline[1].getX() - m_driveline[0].getX();
+        float start_y = m_driveline[1].getY() - m_driveline[0].getY();
+        const float len1 = sqrtf(start_x*start_x + start_y*start_y);
+        if(len1 > 0.0001f)
+        {
+            start_x /= len1;
+            start_y /= len1;
+        }
+        const float left  = (m_driveline[0].getX() - m_left_driveline[0].getX())*start_x
+                          + (m_driveline[0].getY() - m_left_driveline[0].getY())*start_y;
+
+        const float right = (m_driveline[0].getX() - m_right_driveline[0].getX())*start_x
+                          + (m_driveline[0].getY() - m_right_driveline[0].getY())*start_y;
+        
+        // Add a customizable start distance for the row
+        float rest = m_start_distance + 1.5f*pos + std::max(left, right);
+        const float side = (pos%2==0) ? 1.5f : -1.5f;
+        
+        // We are starting from the first sector of the driveline 
+        // and going back until we hit the last sector where karts 
+        // can be placed, but with this loop, we will get the first
+        // sector only in the end, so we must calculate it in this
+        for(int i=DRIVELINE_SIZE-1; i>=0; --i)
+        {
+            // we also need the sector next
+            // to the decreasing sector, to get the first sector,
+            // and then calculate angle and coordinates the kart
+            // will be computed to
+            const int next = (i+1)%DRIVELINE_SIZE;
+
+            const float dx  = m_driveline[next].getX() - m_driveline[i].getX();
+            const float dy  = m_driveline[next].getY() - m_driveline[i].getY();
+            const float len2 = sqrtf(dx*dx + dy*dy);
+
+            // if points are too close, skip the loop
+            if(len2 < 0.0001f)
+                continue;
+
+            if(rest > len2)
+            {
+                rest -= len2;
+                continue;
+            }
+
+            const float ux = dx/len2;
+            const float uy = dy/len2;
+            const float t  = 1.0f - rest/len2;
+
+            orig.setX(m_driveline[i].getX() + t*dx + uy*side);
+            orig.setY(m_driveline[i].getY() + t*dy - ux*side);
+            orig.setZ(1.0f);
+            angle = getAngleToNext(i, next);
+            break;
+        }
+
+        // I leave this here for retrocompatibility
+        // or if you still want to use these old values.
+        // Though, i noticed that values can be off
+        // with the new logic that's been implemented.
+        if(pos<m_start_x.size()) orig.setX(m_start_x[pos]);
+        if(pos<m_start_y.size()) orig.setY(m_start_y[pos]);
+        if(pos<m_start_z.size()) orig.setZ(m_start_z[pos]);
     }
+
+    if(pos<m_start_heading.size())
+        angle = DEGREE_TO_RAD(m_start_heading[pos]);
+
     btTransform start;
     start.setOrigin(orig);
-    start.setRotation(btQuaternion(btVector3(0,0,1), 
-                                   pos<m_start_heading.size() 
-                                   ? DEGREE_TO_RAD(m_start_heading[pos]) 
-                                   : 0.0f));
+    start.setRotation(btQuaternion(btVector3(0,0,1), angle));
     return start;
 }   // getStartTransform
 
@@ -546,8 +624,8 @@ void Track::addDebugToScene(int type) const
             // The segment display must be slightly higher than the
             // track, otherwise it's not clearly visible.
             sgVec3 v;
-            sgCopyVec3(v,left [i  ].toFloat()); v[2]+=0.1f; v_array->add(v);
-            sgCopyVec3(v,right[i  ].toFloat()); v[2]+=0.1f; v_array->add(v);
+            sgCopyVec3(v,left[i].toFloat());    v[2]+=0.1f; v_array->add(v);
+            sgCopyVec3(v,right[i].toFloat());   v[2]+=0.1f; v_array->add(v);
             sgCopyVec3(v,right[ip1].toFloat()); v[2]+=0.1f; v_array->add(v);
             sgCopyVec3(v,left [ip1].toFloat()); v[2]+=0.1f; v_array->add(v);
             sgVec4 vc;
@@ -656,6 +734,7 @@ void Track::loadTrack(std::string filename_)
     LISP->get      ("screenshot",            m_screenshot);
     LISP->get      ("topview",               m_top_view);
     LISP->get      ("sky-color",             m_sky_color);
+    LISP->get      ("start-distance",        m_start_distance);
     LISP->getVector("start-x",               m_start_x);
     LISP->getVector("start-y",               m_start_y);
     LISP->getVector("start-z",               m_start_z);

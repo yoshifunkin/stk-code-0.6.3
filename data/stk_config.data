@@ -115,7 +115,7 @@
     (max-speed-radius   15.0   21.5)
     ;; Different engine powers for different difficulties:
     ;; hard, medium, low level order!
-    (engine-power       420 350 280)
+    (engine-power       415 350 280)
     ;; Different maximum speed for different difficulties:
     ;; hard, medium, low level order!
     (max-speed         32.5  27  22) ;; ≃ 117 97 78 km/h 

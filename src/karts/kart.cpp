@@ -506,8 +506,6 @@ void Kart::update(float dt)
     // Update the position and other data taken from the physics    
     Moveable::update(dt);
 
-    if(m_body->getAngularVelocity().getZ()>1.9f)
-        dt=2.f*dt;
     // if its view is blocked by plunger, decrease remaining time
     if(m_view_blocked_by_plunger > 0) m_view_blocked_by_plunger -= dt;
     
@@ -529,13 +527,12 @@ void Kart::update(float dt)
         m_controls.m_fire = false;
     }
 
-
     m_zipper_time_left = m_zipper_time_left>0.0f ? m_zipper_time_left-dt : 0.0f;
 
-    //m_wheel_rotation gives the rotation around the X-axis, and since velocity's
-    //timeframe is the delta time, we don't have to multiply it with dt.
+    // m_wheel_rotation gives the rotation around the X-axis, and since velocity's
+    // timeframe is the delta time, we don't have to multiply it with dt.
     m_wheel_rotation += m_speed*dt / m_kart_properties->getWheelRadius();
-    m_wheel_rotation=fmodf(m_wheel_rotation, 2*M_PI);
+    m_wheel_rotation  = fmodf(m_wheel_rotation, 2*M_PI);
 
     if(m_rescue)
     {
@@ -559,12 +556,14 @@ void Kart::update(float dt)
     }   // if m_rescue
     m_attachment.update(dt);
 
-    //smoke drawing control point
+    // smoke drawing control point
     if (user_config->m_graphical_effects)
     {
         m_smoke_system->update(dt);
         m_nitro->update(dt);
     }  // user_config->m_graphical_effects
+
+    updatePhysics(dt);
 
     // kart_info.m_last_track_coords = kart_info.m_curr_track_coords;
 
@@ -775,9 +774,8 @@ void Kart::beepAI()
 // -----------------------------------------------------------------------------
 void Kart::updatePhysics(float dt) 
 {
-    float physics_dt = 1.f/60.f;
-    m_bounce_back_time -= physics_dt;
-    float engine_power = getActualWheelForce() + handleNitro(physics_dt);
+    m_bounce_back_time -= dt;
+    float engine_power = getActualWheelForce() + handleNitro(dt);
     if(m_attachment.getType()==ATTACH_PARACHUTE) engine_power*=0.2f;
 
     if(m_controls.m_accel)   // accelerating
@@ -788,7 +786,7 @@ void Kart::updatePhysics(float dt)
         // let a player going backwards accelerate quickly (e.g. if a player hits a
         // wall, he needs to be able to start again quickly after going backwards)
         else if(m_speed < 0.0f)
-            engine_power *= 4.99f;
+            engine_power *= 5.0f;
         // Engine slow down due to terrain (see m_power_reduction is set in
         // update() depending on terrain type.
         engine_power *= m_power_reduction/stk_config->m_slowdown_factor;
@@ -819,7 +817,7 @@ void Kart::updatePhysics(float dt)
             {
                 resetBrakes();
                 // going backward, apply reverse gear ratio (unless he goes too fast backwards)
-                if (-m_speed<getMaxSpeedOnTerrain()*m_max_speed_reverse_ratio)
+                if(-m_speed<getMaxSpeedOnTerrain()*m_max_speed_reverse_ratio)
                 {
                     // The backwards acceleration is artificially increased to
                     // allow players to get "unstuck" quicker if they hit e.g.

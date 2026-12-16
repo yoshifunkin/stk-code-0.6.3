@@ -9,6 +9,7 @@ and ported by YoshiFunkin"))
  (screenshot  "sshot-hacienda.rgb")
  (topview     "topview-hacienda.rgb")
  (groups      "Standard")
+ 
  (camera-final-position  -5 15 5)
  (camera-final-hpr       200 -10 0)
 )
