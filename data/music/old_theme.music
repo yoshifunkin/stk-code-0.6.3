@@ -2,5 +2,7 @@
   (title    "SuperTuxKart 0.5 Main Theme")
   (composer "Weirwood"                   )
   (music    "old_theme.ogg"              )
-  (loop     10)
+  (loop        10   )
+  (enable-fast #t   )
+  (max-pitch   0.075)
 )

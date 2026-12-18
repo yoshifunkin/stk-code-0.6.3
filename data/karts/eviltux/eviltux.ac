@@ -2,8 +2,8 @@ AC3Db
 MATERIAL "ac3dmat0" rgb 0 0 0  amb 0.2 0.2 0.2  emis 0 0 0  spec 0.2 0.2 0.2  shi 128  trans 0
 MATERIAL "DefaultWhite" rgb 1 1 1  amb 1 1 1  emis 0 0 0  spec 0.5 0.5 0.5  shi 64  trans 0
 MATERIAL "Kart.001" rgb 0.396096 0.069657 0.514532  amb 0.5 0.5 0.5  emis 0 0 0  spec 1 1 1  shi 32  trans 0
-MATERIAL "Kart" rgb 1 1 1  amb 0.5 0.5 0.5  emis 0 0 0  spec 1 1 1  shi 32  trans 0
-MATERIAL "EvilTux" rgb 0.360481 0.226601 0.654938  amb 0.5 0.5 0.5  emis 0 0 0  spec 1 1 1  shi 32  trans 0
+MATERIAL "Kart" rgb 1 1 1  amb 0.5 0.5 0.5  emis 0 0 0  spec 0 0 0  shi 32  trans 0
+MATERIAL "EvilTux" rgb 0.360481 0.226601 0.654938  amb 0.5 0.5 0.5  emis 0 0 0  spec 0 0 0  shi 32  trans 0
 MATERIAL "Seat" rgb 0.661321 0.338546 0.338546  amb 0.5 0.5 0.5  emis 0 0 0  spec 1 1 1  shi 32  trans 0
 MATERIAL "Exhaust" rgb 0.62941 0.629284 0.629284  amb 0.5 0.5 0.5  emis 0 0 0  spec 1 1 1  shi 96  trans 0
 MATERIAL "Schnabel" rgb 0.9998 0.789354 0.0002  amb 0.5 0.5 0.5  emis 0 0 0  spec 1 1 1  shi 32  trans 0
