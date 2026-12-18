@@ -190,6 +190,14 @@ void UserConfig::setDefaults()
         Input(Input::IT_KEYBOARD, SDLK_F2));
     set(GA_DEBUG_ADD_HOMING,
         Input(Input::IT_KEYBOARD, SDLK_F3));
+    set(GA_DEBUG_CAMERA,
+        Input(Input::IT_KEYBOARD, SDLK_F5));
+    set(GA_DEBUG_TOGGLE_RACEGUI,
+        Input(Input::IT_KEYBOARD, SDLK_F6));
+    set(GA_DEBUG_CAMERA_SPEED_UP,
+        Input(Input::IT_MOUSEBUTTON, SDL_BUTTON_WHEELUP));
+    set(GA_DEBUG_CAMERA_SPEED_DOWN,
+        Input(Input::IT_MOUSEBUTTON, SDL_BUTTON_WHEELDOWN));
 #endif
     set(GA_DEBUG_TOGGLE_FPS,
         Input(Input::IT_KEYBOARD, SDLK_F12));

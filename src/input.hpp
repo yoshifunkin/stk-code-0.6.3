@@ -181,15 +181,19 @@ enum GameAction
     GA_P4_LOOK_BACK,
 
     GA_TOGGLE_FULLSCREEN,    // Switch between windowed/fullscreen mode
-    GA_LEAVE_RACE,            // Switch from race to menu.
+    GA_LEAVE_RACE,           // Switch from race to menu.
     
     GA_DEBUG_ADD_MISSILE,
     GA_DEBUG_ADD_BOWLING,
     GA_DEBUG_ADD_HOMING,
     GA_DEBUG_TOGGLE_FPS,
     GA_DEBUG_TOGGLE_WIREFRAME,
+    GA_DEBUG_TOGGLE_RACEGUI,
+    GA_DEBUG_CAMERA,
+    GA_DEBUG_CAMERA_SPEED_UP,
+    GA_DEBUG_CAMERA_SPEED_DOWN,
     GA_DEBUG_HISTORY
-    
+
 };
 /* Some constants to make future changes more easier to handle. If you use
  * any of the GameAction constants to mark the beginning or end of a range

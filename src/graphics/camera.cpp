@@ -21,7 +21,9 @@
 #include "graphics/camera.hpp"
 
 #define _WINSOCKAPI_
+#include <math.h>
 #include <plib/ssg.h>
+#include "sdldrv.hpp"
 #include "user_config.hpp"
 #include "audio/sound_manager.hpp"
 #include "karts/player_kart.hpp"
@@ -33,13 +35,17 @@
 
 Camera::Camera(int camera_index, const Kart* kart)
 {
-    m_mode        = CM_NORMAL;
-    m_index       = camera_index;
-    m_camera      = new ssgContext;
-    m_distance    = kart->getKartProperties()->getCameraDistance();
-    m_kart        = kart;
-    m_xyz         = kart->getXYZ();
-    m_hpr         = Vec3(0,0,0);
+    m_mode                = CM_NORMAL;
+    m_index               = camera_index;
+    m_camera              = new ssgContext;
+    m_distance            = kart->getKartProperties()->getCameraDistance();
+    m_kart                = kart;
+    m_xyz                 = kart->getXYZ();
+    m_hpr                 = Vec3(0,0,0);
+#ifdef DEBUG
+    m_debug_camera        = false;
+    m_debug_camera_speed  = 20.0f;
+#endif
 
     // FIXME: clipping should be configurable for slower machines
     const Track* track  = RaceManager::getTrack();
@@ -54,8 +60,14 @@ Camera::Camera(int camera_index, const Kart* kart)
 // ----------------------------------------------------------------------------
 Camera::~Camera()
 {
+#ifdef DEBUG
+    if(m_debug_camera)
+        inputDriver->setDebugCamera(false);
+#endif
+
     reset();
-    if(m_camera) delete m_camera;
+    if(m_camera) 
+        delete m_camera;
 }
 
 // ----------------------------------------------------------------------------
@@ -142,6 +154,39 @@ Camera::Mode Camera::getMode()
     return m_mode;
 }   // getMode
 
+
+//-----------------------------------------------------------------------------
+#ifdef DEBUG
+void Camera::toggleDebugCamera()
+{
+    if(m_index != 0) return;
+    m_debug_camera = !m_debug_camera;
+    inputDriver->setDebugCamera(m_debug_camera);
+
+}   // toggleDebugFreeCamera
+#endif
+
+//-----------------------------------------------------------------------------
+#ifdef DEBUG
+void Camera::adjustDebugCameraSpeed(bool increase)
+{
+    if(!m_debug_camera) return;
+
+    if(increase)
+    {
+        m_debug_camera_speed *= 1.25f;
+        if(m_debug_camera_speed > 200.0f)
+            m_debug_camera_speed = 200.0f;
+    }
+    else
+    {
+        m_debug_camera_speed /= 1.25f;
+        if(m_debug_camera_speed < 1.0f)
+            m_debug_camera_speed = 1.0f;
+    }
+}   // adjustDebugFreeCameraSpeed
+#endif
+
 //-----------------------------------------------------------------------------
 /** Reset is called when a new race starts. Make sure that the camera
     is aligned neutral, and not like in the previous race
@@ -168,8 +213,79 @@ void Camera::setInitialTransform()
 }   // updateKartPosition
 
 //-----------------------------------------------------------------------------
+#ifdef DEBUG
+void Camera::updateDebugCamera(float dt)
+{
+    if(RaceManager::getWorld()->getPhase() == LIMBO_PHASE)
+    {
+        Coord coord(m_xyz, m_hpr);
+        m_camera->setCamera(&coord.toSgCoord());
+        return;
+    }
+
+    int mouse_x, mouse_y;
+    inputDriver->getDebugMouseMotion(&mouse_x, &mouse_y);
+    float heading = m_hpr.getHeading();
+    float pitch = m_hpr.getPitch();
+    if(SDL_GetMouseState(0, 0) & SDL_BUTTON(SDL_BUTTON_RIGHT))
+    {
+        const float mouse_sensitivity = 0.003f;
+        const float full_rotation = 2.0f * M_PI;
+        heading = fmodf(heading - mouse_x * mouse_sensitivity + M_PI,
+                        full_rotation);
+        pitch = fmodf(pitch - mouse_y * mouse_sensitivity + M_PI,
+                      full_rotation);
+        if(heading < 0.0f) heading += full_rotation;
+        if(pitch < 0.0f) pitch += full_rotation;
+        heading -= M_PI;
+        pitch -= M_PI;
+        m_hpr.setHeading(heading);
+        m_hpr.setPitch(pitch);
+    }
+    const Uint8* keys = SDL_GetKeyState(0);
+    float forward = (keys[SDLK_w] ? 0.5f : 0.0f)
+                  - (keys[SDLK_s] ? 0.5f : 0.0f);
+    float strafe = (keys[SDLK_d] ? 0.5f : 0.0f)
+                 - (keys[SDLK_a] ? 0.5f : 0.0f);
+    float vertical = (keys[SDLK_e] ? 0.5f : 0.0f)
+                   - (keys[SDLK_q] ? 0.5f : 0.0f);
+    const float sin_heading = sinf(heading);
+    const float cos_heading = cosf(heading);
+    const float cos_pitch = cosf(pitch);
+    float move_x = -sin_heading * cos_pitch * forward + cos_heading * strafe;
+    float move_y = cos_heading * cos_pitch * forward + sin_heading * strafe;
+    float move_z = sinf(pitch) * forward + vertical;
+    const float move_length = sqrtf(move_x * move_x + move_y * move_y
+                                  + move_z * move_z);
+    if(move_length > 1.0f)
+    {
+        move_x /= move_length;
+        move_y /= move_length;
+        move_z /= move_length;
+    }
+    const float elapsed = dt > 0.1f ? 0.1f : dt;
+    m_xyz += Vec3(move_x, move_y, move_z)
+           * (m_debug_camera_speed * elapsed);
+    Coord coord(m_xyz, m_hpr);
+    m_camera->setCamera(&coord.toSgCoord());
+    Vec3 front(-sin_heading * cos_pitch,
+               cos_heading * cos_pitch,
+               sinf(pitch));
+    sound_manager->positionListener(m_xyz, front);
+}   // updateDebugFreeCamera
+#endif
+
+//-----------------------------------------------------------------------------
 void Camera::update(float dt)
 {
+#ifdef DEBUG
+    if(m_debug_camera)
+    {
+        updateDebugCamera(dt);
+        return;
+    }
+#endif
+
     if(m_mode==CM_FINAL) return finalCamera(dt);
 
     Vec3 kart_xyz, kart_hpr;

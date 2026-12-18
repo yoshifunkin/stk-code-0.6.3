@@ -32,8 +32,11 @@ History* history = 0;
 /** Initialises the history object and sets the mode to none. 
  */
 History::History()
+    : m_replay_mode(HISTORY_NONE),
+      m_current(-1),
+      m_wrapped(false),
+      m_size(0)
 {
-    m_replay_mode = HISTORY_NONE;
 }   // History
 
 //-----------------------------------------------------------------------------

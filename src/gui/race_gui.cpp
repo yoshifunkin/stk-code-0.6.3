@@ -27,6 +27,7 @@
 #include "race_manager.hpp"
 #include "material_manager.hpp"
 #include "audio/sound_manager.hpp"
+#include "graphics/camera.hpp"
 #include "gui/font.hpp"
 #include "gui/menu_manager.hpp"
 #include "tracks/track.hpp"
@@ -85,6 +86,9 @@ enum WidgetTokens
 
 RaceGUI::RaceGUI()
 {
+#ifdef DEBUG
+    m_debug_racegui_enabled = true;
+#endif
     m_pos_string.push_back("?!?");
     m_pos_string.push_back("1st");
     m_pos_string.push_back("2nd");
@@ -149,6 +153,11 @@ void RaceGUI::handle(GameAction ga, int value)
     // not work ...)!
     if(ga >= GA_FIRST_KARTACTION && ga <= GA_LAST_KARTACTION)
     {
+#ifdef DEBUG
+        if(RaceManager::getWorld()->getLocalPlayerKart(0)->getCamera()
+           ->isDebugCamera())
+            return;
+#endif
         // 'Pulls down' the gameaction value to make them multiples of the
         // kartaction values.
         int ka = ga - GA_FIRST_KARTACTION;
@@ -159,6 +168,19 @@ void RaceGUI::handle(GameAction ga, int value)
         RaceManager::getWorld()->getLocalPlayerKart(playerNo)->action((KartAction) ka, value);
         return;
     }
+
+#ifdef DEBUG
+    if(ga == GA_DEBUG_CAMERA_SPEED_UP
+    || ga == GA_DEBUG_CAMERA_SPEED_DOWN)
+    {
+        if(value)
+        {
+            Camera* camera = RaceManager::getWorld()->getLocalPlayerKart(0)->getCamera();
+            camera->adjustDebugCameraSpeed(ga == GA_DEBUG_CAMERA_SPEED_UP);
+        }
+        return;
+    }
+#endif
     
     if(value)
         return;
@@ -217,10 +239,32 @@ void RaceGUI::handle(GameAction ga, int value)
         case GA_LEAVE_RACE:
             RaceManager::getWorld()->pause();
             menu_manager->pushMenu(MENUID_RACEMENU);
-        break;
+            break;
         case GA_DEBUG_HISTORY:
             history->Save();
             break;
+#ifdef DEBUG
+        case GA_DEBUG_CAMERA:
+        {
+            World* world = RaceManager::getWorld();
+            Camera* camera = world->getLocalPlayerKart(0)->getCamera();
+            camera->toggleDebugCamera();
+            if(camera->isDebugCamera())
+            {
+                for(int player = 0;
+                    player < (int)race_manager->getNumLocalPlayers(); player++)
+                {
+                    PlayerKart* kart = world->getLocalPlayerKart(player);
+                    for(int action = KA_FIRST; action <= KA_LAST; action++)
+                        kart->action((KartAction)action, 0);
+                }
+            }
+            break;
+        }
+        case GA_DEBUG_TOGGLE_RACEGUI:
+            m_debug_racegui_enabled = !m_debug_racegui_enabled;
+            break;
+#endif
         default:
             break;
     } // switch
@@ -280,7 +324,7 @@ void RaceGUI::drawTimer()
 
     // to have accurate offsets for timer, we
     // must go the top right corner of the screen
-    float offset_x = viewport[2]-(280*minRatio);
+    float offset_x = viewport[2]-(250*minRatio);
     float offset_y = viewport[3]-(64*minRatio);
  
     font_race->PrintShadow(str, 64.f*minRatio, offset_x,
@@ -951,6 +995,9 @@ void RaceGUI::drawMusicDescription()
 //-----------------------------------------------------------------------------
 void RaceGUI::drawStatusText(const float dt)
 {
+#ifdef DEBUG
+    if(!m_debug_racegui_enabled) return;
+#endif
     assert(RaceManager::getWorld() != NULL);
     glMatrixMode(GL_MODELVIEW);
     glPushMatrix();

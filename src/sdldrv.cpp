@@ -57,7 +57,12 @@ SDLDriver *inputDriver;
  */
 SDLDriver::SDLDriver()
     : m_sensed_input(0), m_action_map(0), m_main_surface(0), m_flags(0), m_stick_infos(0),
-    m_mode(BOOTSTRAP), m_mouse_val_x(0), m_mouse_val_y(0)
+      m_mode(BOOTSTRAP), m_mouse_val_x(0), m_mouse_val_y(0)
+#ifdef DEBUG
+    , m_debug_camera(false), m_debug_mouse_captured(false), 
+      m_debug_mouse_x(0), m_debug_mouse_y(0),
+      m_debug_mouse_warp_pending(false)
+#endif
 {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK | SDL_INIT_TIMER) < 0)
     {
@@ -217,6 +222,57 @@ void SDLDriver::hidePointer()
 {
   SDL_ShowCursor(SDL_DISABLE);
 }   // hidePointer
+
+//-----------------------------------------------------------------------------
+/** Enables or disables mouse capture for debug camera.
+ */
+#ifdef DEBUG
+void SDLDriver::setDebugMouseCapture(bool captured)
+{
+    m_debug_mouse_captured = captured;
+    m_mouse_val_x = m_mouse_val_y = 0;
+    m_debug_mouse_x = m_debug_mouse_y = 0;
+    m_debug_mouse_warp_pending = false;
+
+    SDL_WM_GrabInput(captured ? SDL_GRAB_ON : SDL_GRAB_OFF);
+    if(captured)
+    {
+        hidePointer();
+    }
+    else
+        showPointer();
+}   // setDebugMouseCapture
+#endif
+
+//-----------------------------------------------------------------------------
+/** Enables or diasbles the debug camera.
+ */
+#ifdef DEBUG
+void SDLDriver::setDebugCamera(bool enabled)
+{
+    m_debug_camera = enabled;
+    if(m_mode == INGAME)
+    {
+        setDebugMouseCapture(false);
+        if(!enabled)
+            hidePointer();
+    }
+    else
+        m_debug_mouse_captured = false;
+}   // setDebugFreeCamera
+#endif
+
+//-----------------------------------------------------------------------------
+/** Sets cursor movement for debug camera.
+ */
+#ifdef DEBUG
+void SDLDriver::getDebugMouseMotion(int* x, int* y)
+{
+    *x = m_debug_mouse_x;
+    *y = m_debug_mouse_y;
+    m_debug_mouse_x = m_debug_mouse_y = 0;
+}   // getDebugMouseMotion
+#endif
 
 //-----------------------------------------------------------------------------
 /** Toggles to fullscreen mode.
@@ -494,6 +550,29 @@ void SDLDriver::input()
             break;
 
         case SDL_MOUSEMOTION:
+#ifdef DEBUG
+            if(m_debug_camera && m_mode == INGAME)
+            {
+                if(!m_debug_mouse_captured)
+                    break;
+
+                const int center_x = m_main_surface->w / 2;
+                const int center_y = m_main_surface->h / 2;
+                if(m_debug_mouse_warp_pending &&
+                   ev.motion.x == center_x && 
+                   ev.motion.y == center_y)
+                {
+                    m_debug_mouse_warp_pending = false;
+                    break;
+                }
+
+                m_debug_mouse_x += ev.motion.xrel;
+                m_debug_mouse_y += ev.motion.yrel;
+                SDL_WarpMouse(center_x, center_y);
+                m_debug_mouse_warp_pending = true;
+                break;
+            }
+#endif
             // Reports absolute pointer values on a separate path to the menu
             // system to avoid the trouble that arises because all other input
             // methods have only one value to inspect (pressed/release,
@@ -533,10 +612,26 @@ void SDLDriver::input()
             }
             break;
         case SDL_MOUSEBUTTONUP:
+#ifdef DEBUG
+            if(m_debug_camera && m_mode==INGAME &&
+               ev.button.button == SDL_BUTTON_RIGHT)
+            {
+                setDebugMouseCapture(false);
+                break;
+            }
+#endif
             input(Input::IT_MOUSEBUTTON, ev.button.button, 0, 0, 0);
             break;
 
         case SDL_MOUSEBUTTONDOWN:
+#ifdef DEBUG
+            if(m_debug_camera && m_mode==INGAME &&
+               ev.button.button == SDL_BUTTON_RIGHT)
+            {
+                setDebugMouseCapture(true);
+                break;
+            }
+#endif
             input(Input::IT_MOUSEBUTTON, ev.button.button, 0, 0, 32768);
             break;
 
@@ -709,6 +804,10 @@ bool SDLDriver::isInMode(InputDriverMode expMode)
   */
 void SDLDriver::setMode(InputDriverMode new_mode)
 {
+#ifdef DEBUG
+    if(m_debug_camera && m_mode == INGAME && new_mode != INGAME)
+        setDebugMouseCapture(false);
+#endif
     switch (new_mode)
     {
     case MENU:
@@ -780,6 +879,10 @@ void SDLDriver::setMode(InputDriverMode new_mode)
         hidePointer();
 
         m_mode = INGAME;
+#ifdef DEBUG
+        if(m_debug_camera)
+            setDebugMouseCapture(false);
+#endif
         
         break;
     case INPUT_SENSE_PREFER_AXIS:

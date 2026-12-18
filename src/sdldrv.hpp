@@ -44,15 +44,16 @@ public:
     };
 
 private:
-    class StickInfo {
-    public:
+    class StickInfo
+    {
+      public:
         SDL_Joystick         *m_sdlJoystick;
         std::string           m_id;
-          int                   m_deadzone;
+        int                   m_deadzone;
         int                   m_index;
         Input::AxisDirection *m_prevAxisDirections;
         StickInfo(int);
-        ~StickInfo();
+       ~StickInfo();
     };   // Stickinfo
 
     Input          *m_sensed_input;
@@ -71,6 +72,14 @@ private:
       * makes the mouse behave like an analog axis on a gamepad/joystick.
     */
     int    m_mouse_val_x, m_mouse_val_y;
+
+#ifdef DEBUG
+    bool   m_debug_camera;
+    bool   m_debug_mouse_captured;
+    int    m_debug_mouse_x, m_debug_mouse_y;
+    bool   m_debug_mouse_warp_pending;
+#endif
+
     
     void   showPointer();
     void   hidePointer();
@@ -80,9 +89,14 @@ public:
           ~SDLDriver();
     void   initStickInfos();
     void   toggleFullscreen(bool resetTextures=1);
+#ifdef DEBUG
+    void   setDebugCamera(bool enabled);
+    void   setDebugMouseCapture(bool captured);
+    void   getDebugMouseMotion(int* x, int* y);
+#endif
     void   setVideoMode(bool resetTextures=1);
     void   input();
-    void   setMode(InputDriverMode);        
+    void   setMode(InputDriverMode);
     bool   isInMode(InputDriverMode);
     Input &getSensedInput();
 };

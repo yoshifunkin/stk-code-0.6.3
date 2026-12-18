@@ -43,7 +43,7 @@ protected:
     Vec3        m_hpr;                  // heading, pitch, roll of camera
     const Kart *m_kart;                 // the kart the camera is attached to
     Mode        m_mode;                 // CM_ value, see above
-    int         m_index;                /**<Index of camera. */
+    int         m_index;                // index of camera 
     float       m_x, m_y, m_w, m_h;     // window to us
     float       m_current_speed;        // current speed of camera
     float       m_last_pitch;           // for tiling the camera when going downhill
@@ -51,19 +51,31 @@ protected:
     Vec3        m_velocity;             // camera velocity for final mode
     Vec3        m_angular_velocity;     // camera angular velocity for final mode
     float       m_final_time;           // time when final camera mode started
+#ifdef DEBUG
+    bool        m_debug_camera;         // enables or diables fly camera
+    float       m_debug_camera_speed;   // the debug camera's variable speed
+#endif                                  // (adjustable with scrollwheel)
 
 private:
-    void finalCamera       (float dt);   // handle the final camera
+    void finalCamera       (float dt);  // handle the final camera
 public:
          Camera            (int camera_index, const Kart* kart);
         ~Camera            ();
-    void setMode           (Mode mode_);    /** Set the camera to the given mode */
+    void setMode           (Mode mode_); // set the camera to the given mode
     Mode getMode();
     void setScreenPosition (int pos);
     void reset             ();
     void setInitialTransform();
     void update            (float dt);
     void apply             ();
+
+#ifdef DEBUG
+    // Debug functions
+    void toggleDebugCamera();
+    void adjustDebugCameraSpeed(bool increase);
+    void updateDebugCamera(float dt);
+    bool isDebugCamera() const { return m_debug_camera; }
+#endif
 } ;
 
 #endif

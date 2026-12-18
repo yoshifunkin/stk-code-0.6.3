@@ -109,6 +109,9 @@ private:
     Material      *m_plunger_face;
     typedef        std::vector<TimedMessage> AllMessageType;
     AllMessageType m_messages;
+#ifdef DEBUG
+    bool           m_debug_racegui_enabled;
+#endif
 
     /* Display information on screen */
     void drawStatusText        (const float dt);
