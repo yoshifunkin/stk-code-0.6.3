@@ -19,9 +19,11 @@
 
 #include "karts/kart_model.hpp"
 
+#include "file_manager.hpp"
 #include "loader.hpp"
 #include "stk_config.hpp"
 #include "user_config.hpp"
+#include "utils/coord.hpp"
 #include "utils/constants.hpp"
 #include "utils/ssg_help.hpp"
 
@@ -50,18 +52,28 @@ KartModel::KartModel()
     m_wheel_filename[2] = "wheel-rear-right.ac";
     m_wheel_filename[3] = "wheel-rear-left.ac";
 
+    m_has_christ_hat = false;
+    m_christ_hat_xyz = Vec3(UNDEFINED);
+    m_christ_hat_hpr = Vec3(0.0f);
+
     m_root = NULL;
 }   // KartModel
 
 // ----------------------------------------------------------------------------
 /** This function loads the information about the kart from a lisp file. It 
- *  does not actually load the models (see load()).
- *  \param lisp  Lisp object of configuration file.
+ *  does not actually load the models (see loadModels()).
+ *  \param lisp Lisp object of configuration file.
  */
 void KartModel::loadInfo(const lisp::Lisp* lisp)
 {
     lisp->get("model-file", m_model_filename);
-    //lisp->get("christ-offset", m_christ_offset);
+    const lisp::Lisp* const christ_hat = lisp->getLisp("christ-hat");
+    m_has_christ_hat = christ_hat !=NULL;
+    if(christ_hat)
+    {
+        christ_hat->get("position", m_christ_hat_xyz);
+        christ_hat->get("rotation", m_christ_hat_hpr);
+    }
     loadWheelInfo(lisp, "wheel-front-right", 0);
     loadWheelInfo(lisp, "wheel-front-left",  1);
     loadWheelInfo(lisp, "wheel-rear-right",  2);
@@ -80,7 +92,7 @@ KartModel::~KartModel()
 }  // ~KartModel
 
 // ----------------------------------------------------------------------------
-/** Loads the 3d model and all wheels.
+/** Loads 3d models and all wheels.
  */
 void KartModel::loadModels()
 {
@@ -104,9 +116,36 @@ void KartModel::loadModels()
     sgSetVec3(move_kart_to_0_z, 0, 0, m_z_offset);
     m_root->setTransform(move_kart_to_0_z);
 
+    // Add Christmas hats if a lisp node is in the .kart file.
+    // Otherwise, ignore it since it's not necessary every kart.
+    const std::string hat_filename = file_manager->getModelFile("christ_hat.ac");
+    if(m_has_christ_hat && !hat_filename.empty())
+    {
+        ssgEntity *hat = loader->load(hat_filename, CB_KART, true, true);
+        if(hat)
+        {
+            btMatrix3x3 m;
+            m.setEulerZYX(DEGREE_TO_RAD(m_christ_hat_hpr.getX()),
+                          DEGREE_TO_RAD(m_christ_hat_hpr.getY()),
+                          DEGREE_TO_RAD(m_christ_hat_hpr.getZ()));
+
+            Vec3 hat_rotation;
+            hat_rotation.setHPR(m);
+
+            Vec3 hat_position;
+            hat_position = m_christ_hat_xyz;
+
+            Coord hat_coord(hat_position, hat_rotation);
+            sgCoord hat_loc = hat_coord.toSgCoord();
+            ssgTransform *hat_transform = new ssgTransform(&hat_loc);
+            hat_transform->addKid(hat);
+            m_root->addKid(hat_transform);
+        }
+    }
+
     // Now set default some default parameters (if not defined) that 
     // depend on the size of the kart model (wheel position, center
-    // of gravity shift)
+    // of gravity shift).
     for(unsigned int i=0; i<4; i++)
     {
         if(m_wheel_graphics_position[i].getX()==UNDEFINED)
@@ -148,9 +187,7 @@ void KartModel::loadModels()
         }   // if m_wheel_model[i]
     }   // for i<4
     if(!m_wheel_model[0])
-    {
         m_z_offset = m_kart_height*0.5f;
-    }
 }   // load
 
 // ----------------------------------------------------------------------------
@@ -240,7 +277,10 @@ void KartModel::adjustWheels(float rotation, float steer,
                                                   m_max_suspension[i]);
         float ratio = clamped_suspension[i] / suspension_length;
         const int sign = ratio < 0 ? -1 : 1;
-        ratio = sign * fabsf(ratio*(2-ratio)); // expanded form of 1 - (1 - x)^2, i.e. making suspension display quadratic and not linear
+
+        // expanded form of 1 - (1 - x)^2, i.e. making
+        // suspension display quadratic and not linear
+        ratio = sign * fabsf(ratio*(2-ratio));
         clamped_suspension[i] = ratio*suspension_length;
     }   // for i<4
 

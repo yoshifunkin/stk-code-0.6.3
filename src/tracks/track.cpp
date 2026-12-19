@@ -504,10 +504,9 @@ btTransform Track::getStartTransform(unsigned int pos) const
         // sector only in the end, so we must calculate it in this
         for(int i=DRIVELINE_SIZE-1; i>=0; --i)
         {
-            // we also need the sector next
-            // to the decreasing sector, to get the first sector,
-            // and then calculate angle and coordinates the kart
-            // will be computed to
+            // we also need the sector next to the decreasing sector, 
+            // to get the first sector, and then calculate angle 
+            // and coordinates the kart will be computed to
             const int next = (i+1)%DRIVELINE_SIZE;
 
             const float dx  = m_driveline[next].getX() - m_driveline[i].getX();
@@ -1072,7 +1071,8 @@ void Track::loadTrackModel()
         sgZeroVec3(loc.hpr);
         char htype = '\0' ;
 
-        // The old names are only here for backwards compatibility. Don't use 'herring' names in any new track.
+        // The old names are only here for backwards compatibility.
+        // Don't use 'herring' names in any new track.
         if(sscanf(s, "%cHERRING,%f,%f,%f", &htype,
                       &(loc.xyz[0]), &(loc.xyz[1]), &(loc.xyz[2])) == 4)
         {
@@ -1266,7 +1266,7 @@ void Track::loadTrackModel()
             ssgRangeSelector *lod   = new ssgRangeSelector;
             ssgTransform     *trans = new ssgTransform(&loc);
 
-            float r[2] = {-10.0f, 1250.0f};
+            float r[2] = {-1.0f, 1250.0f};
 
             lod->addKid(obj);
             trans->addKid(lod);
@@ -1292,7 +1292,7 @@ void Track::loadTrackModel()
 }   // loadTrack
 
 //-------------------------------------------------------------------------------------------------
-void Track::itemCommand(sgVec3 *xyz, int type, int bNeedHeight )
+void Track::itemCommand(sgVec3 *xyz, int type, int bNeedHeight)
 {
 
     // if only 2d coordinates are given, let the item fall from very high

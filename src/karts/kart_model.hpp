@@ -70,7 +70,7 @@ private:
      *  any longer, the wheel would look too far away from the chassis. */
     float         m_max_suspension[4];
 
-    /** value used to divide the visual movement of wheels (because the actual movement
+    /** Value used to divide the visual movement of wheels (because the actual movement
         of wheels in bullet is too large and looks strange). 1=no change, 2=half the amplitude */
     float         m_dampen_suspension_amplitude[4];
     
@@ -78,15 +78,17 @@ private:
      *  the suspension in the race.      */
     ssgTransform *m_wheel_transform[4]; 
 
-    float m_kart_width;               /**< Width of kart.  */
-    float m_kart_length;              /**< Length of kart. */
-    float m_kart_height;              /**< Height of kart. */
+    float m_kart_width;               /**< Width of kart.  >*/
+    float m_kart_length;              /**< Length of kart. >*/
+    float m_kart_height;              /**< Height of kart. >*/
+    Vec3  m_christ_hat_xyz;           /**< Position of the Christmas hat. >*/
+    Vec3  m_christ_hat_hpr;           /**< Rotation of the Christmas hat. >*/
+    bool  m_has_christ_hat;           /**< Whether this kart uses a hat or not. >*/
     float m_z_offset;                 /**< Models are usually not at z=0 (due
                                        *   to the wheels), so this value moves
-                                       *   the karts down appropriately. */
+                                       *   the karts down appropriately. >*/
     void  loadWheelInfo(const lisp::Lisp* const lisp,
                         const std::string &wheel_name, int index);
-
 public:
          KartModel();
         ~KartModel();

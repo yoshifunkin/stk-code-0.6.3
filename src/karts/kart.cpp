@@ -987,7 +987,7 @@ void Kart::endRescue()
 
 void Kart::loadData()
 {
-    float r[2] = {-10.0f, 200.0f};
+    float r[2] = {-1.0f, 200.0f};
     ssgEntity *obj = m_kart_properties->getKartModel()->getRoot();
     createPhysics();
 
