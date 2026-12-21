@@ -1,12 +1,18 @@
+;; -*- mode: lisp -*-
+
 (tuxkart-kart
-  (name         "Mr. Iceblock")
-  (version      2)
-  (model-file   "mriceblock.ac")
-  (icon-file    "mriceblockicon.rgb")
-  (shadow-file  "mriceblockshadow.rgb")
-  (groups       "Standard")
-  (engine-sound "small")
-  (rgb         0.0 1.0 1.0)
+ (name         "Mr. Iceblock")
+ (version      2)
+ (model-file   "mriceblock.ac")
+ (icon-file    "mriceblockicon.rgb")
+ (shadow-file  "mriceblockshadow.rgb")
+ (groups       "Standard")
+ (engine-sound "small")
+ (rgb         0.0 1.0 1.0)
+  (christ-hat
+    (position 0.012776 -0.030887 0.540381)
+    (rotation 10.500000 0.000000 0.000000)
+  )
   (wheel-front-right
     (position 0.282099 0.423071 0.108150)
     (model    "wheel-front-right.ac")

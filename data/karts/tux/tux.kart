@@ -9,21 +9,25 @@
  (groups       "Standard")
  (engine-sound "small")
  (rgb         0.9 0.25 0.25)
- (wheel-front-right
-   (position  0.295  0.412 0.103)
-   (model     "wheel-front-right.ac")
- )
- (wheel-front-left
-   (position  -0.285  0.412 0.103)
-   (model     "wheel-front-left.ac")
- )
- (wheel-rear-right
-   (position  0.361 -0.344 0.143)
-   (model     "wheel-rear-right.ac")
- )
- (wheel-rear-left
-   (position  -0.349 -0.344 0.143)
-   (model     "wheel-rear-left.ac")
- )
+  (christ-hat
+    (position  0.0109 -0.043 0.652)
+    (rotation  10.814 0.000 0.000)
+  )
+  (wheel-front-right
+    (position  0.295  0.412 0.103)
+    (model     "wheel-front-right.ac")
+  )
+  (wheel-front-left
+    (position  -0.285  0.412 0.103)
+    (model     "wheel-front-left.ac")
+  )
+  (wheel-rear-right
+    (position  0.361 -0.344 0.143)
+    (model     "wheel-rear-right.ac")
+  )
+  (wheel-rear-left
+    (position  -0.349 -0.344 0.143)
+    (model     "wheel-rear-left.ac")
+  )
 )
 ;; EOF ;;

@@ -1266,7 +1266,7 @@ void Track::loadTrackModel()
             ssgRangeSelector *lod   = new ssgRangeSelector;
             ssgTransform     *trans = new ssgTransform(&loc);
 
-            float r[2] = {-1.0f, 1250.0f};
+            float r[2] = {-1.0f, 1200.0f};
 
             lod->addKid(obj);
             trans->addKid(lod);

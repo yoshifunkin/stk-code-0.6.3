@@ -9,6 +9,9 @@
  (groups       "Standard")
  (engine-sound "small")
  (rgb         0.5 0.0 0.0)
+  (christ-hat
+    (position 0.023884 -0.353605 0.776721)
+  )
   (wheel-front-right
     (position 0.237866 0.545136 0.114071)
     (model    "wheel-front-right.ac")

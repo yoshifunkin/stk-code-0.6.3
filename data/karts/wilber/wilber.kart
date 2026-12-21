@@ -1,12 +1,18 @@
+;; -*- mode: lisp -*-
+
 (tuxkart-kart
-  (name         "Wilber")
-  (version      2)
-  (model-file   "wilber2.ac")
-  (icon-file    "wilber2icon.rgb")
-  (shadow-file  "wilber2shadow.rgb")
-  (groups       "Standard")
-  (engine-sound "small")
-  (rgb          0.93 0.53 0.18)
+ (name         "Wilber")
+ (version      2)
+ (model-file   "wilber2.ac")
+ (icon-file    "wilber2icon.rgb")
+ (shadow-file  "wilber2shadow.rgb")
+ (groups       "Standard")
+ (engine-sound "small")
+ (rgb          0.93 0.53 0.18)
+  (christ-hat
+    (position  0.004759 -0.205750 0.571231)
+    (rotation  29.355600 0.000000 0.000000)
+  )
   (wheel-front-right
     (position 0.325697 0.332242 0.104979)
     (model    "wheel-front-right.ac")
