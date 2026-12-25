@@ -32,7 +32,7 @@
   (delay-finish-time            10)   ;; Delay till race results are displayed.
   (music-credit-time            10)   ;; Time for which the music credits 
                                       ;; are displayed.
-  (final-camera-time           1.5)   ;; Time for the final camera to reach 
+  (final-camera-time           1.5)   ;; Time for the final camera to reach
                                       ;; it's destination.
   (enable_networking            #f)   ;; Enable or disable networking. It is
                                       ;; disabled because it is not used at this stage.
