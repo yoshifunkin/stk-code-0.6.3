@@ -115,7 +115,7 @@ void World::init()
         }
         else
         {
-            newkart = createKart(kart_name, i, local_player_id, 
+            newkart = createKart(kart_name, i, local_player_id,
                                  global_player_id, init_pos);
         }   // if !user_config->m_profile
 
@@ -143,15 +143,15 @@ void World::init()
 //-----------------------------------------------------------------------------
 /** Creates a kart, having a certain position, starting location, and local
  *  and global player id (if applicable).
- *  \param kart_ident Identifier of the kart to create.
+ *  \param kart_name The name of the kart to create.
  *  \param index Index of the kart.
  *  \param local_player_id If the kart is a player kart this is the index of
  *         this player on the local machine.
- *  \param global_player_id If the akrt is a player kart this is the index of
+ *  \param global_player_id If the kart is a player kart this is the index of
  *         this player globally (i.e. including network players).
  *  \param init_pos The start XYZ coordinates.
  */
-Kart *World::createKart(const std::string &kart_ident, int index, 
+Kart *World::createKart(const std::string &kart_name, int index, 
                         int local_player_id, int global_player_id,
                         const btTransform &init_pos)
 {
@@ -160,20 +160,20 @@ Kart *World::createKart(const std::string &kart_ident, int index,
     switch(race_manager->getKartType(index))
     {
     case RaceManager::KT_PLAYER:
-        newkart = new PlayerKart(kart_ident, position,
+        newkart = new PlayerKart(kart_name, position,
                                  &(user_config->m_player[local_player_id]),
                                  init_pos, local_player_id);
         m_player_karts[global_player_id] = (PlayerKart*)newkart;
         m_local_player_karts[local_player_id] = static_cast<PlayerKart*>(newkart);
         break;
     case RaceManager::KT_NETWORK_PLAYER:
-        newkart = new NetworkKart(kart_ident, position, init_pos,
+        newkart = new NetworkKart(kart_name, position, init_pos,
                                   global_player_id);
         m_network_karts[global_player_id] = static_cast<NetworkKart*>(newkart);
         m_player_karts[global_player_id] = (PlayerKart*)newkart;
         break;
     case RaceManager::KT_AI:
-        newkart = loadRobot(kart_ident, position, init_pos);
+        newkart = loadRobot(kart_name, position, init_pos);
         break;
     case RaceManager::KT_GHOST:
         break;
@@ -184,7 +184,7 @@ Kart *World::createKart(const std::string &kart_ident, int index,
 }   // createKart
 
 //-----------------------------------------------------------------------------
-Kart* World::loadRobot(const std::string& kart_name, int position,
+Kart* World::loadRobot(const std::string& kart_name, int pos,
                        const btTransform& init_pos)
 {
     Kart* currentRobot;
@@ -192,11 +192,11 @@ Kart* World::loadRobot(const std::string& kart_name, int position,
     switch(m_random.get(NUM_ROBOTS))
     {
         case 0:
-            currentRobot = new DefaultRobot(kart_name, position, init_pos, m_track);
+            currentRobot = new DefaultRobot(kart_name, pos, init_pos, m_track);
             break;
         default:
             std::cerr << "Warning: Unknown robot, using default." << std::endl;
-            currentRobot = new DefaultRobot(kart_name, position, init_pos, m_track);
+            currentRobot = new DefaultRobot(kart_name, pos, init_pos, m_track);
             break;
     }
     return currentRobot;

@@ -107,15 +107,15 @@ protected:
     void  updateHighscores  ();
     void  resetAllKarts     ();
     void  removeKart        (int kart_number);
-    Kart* loadRobot         (const std::string& kart_name, int position,
+    Kart* loadRobot         (const std::string& kart_name, int pos,
                              const btTransform& init_pos);
     void  printProfileResultAndExit();
     virtual float estimateFinishTimeForKart(Kart *kart) {return getTime();}
 
-    virtual Kart *createKart(const std::string &kart_ident, int index, 
+    virtual Kart *createKart(const std::string &kart_name, int index,
                              int local_player_id, int global_player_id,
                              const btTransform &init_pos);
-    
+
     Track* m_track;
     
     

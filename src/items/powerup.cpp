@@ -122,7 +122,7 @@ void Powerup::use()
     if(m_sound_use == NULL) m_sound_use = sfx_manager->newSFX(SFXManager::SOUND_SHOT);
     
     m_number--;
-    switch (m_type)
+    switch(m_type)
     {
         case POWERUP_ZIPPER:   m_owner->handleZipper(true);
             break;
@@ -157,7 +157,7 @@ void Powerup::use()
             
             //Attach an anvil(twice as good as the one given
             //by the bananas) to the kart in the 1st position.
-            for(unsigned int i = 0 ; i < race_manager->getNumKarts(); ++i)
+            for(unsigned int i=0 ; i<race_manager->getNumKarts(); ++i)
             {
                 Kart *kart=RaceManager::getKart(i);
                 if(kart->isEliminated()) continue;
@@ -190,7 +190,7 @@ void Powerup::use()
                 //Attach a parachutte(that last as twice as the
                 //one from the bananas) to all the karts that
                 //are in front of this one.
-                for(unsigned int i = 0 ; i < race_manager->getNumKarts(); ++i)
+                for(unsigned int i=0 ; i<race_manager->getNumKarts(); ++i)
                 {
                     Kart *kart=RaceManager::getKart(i);
                     if(kart->isEliminated() || kart== m_owner) continue;
@@ -241,7 +241,7 @@ void Powerup::hitBonusBox(int n, const Item *item, int add_info)
         if(network_manager->getMode()==NetworkManager::NW_CLIENT)
         {
             m_random.get(100);    // keep random numbers in sync
-            set( (PowerupType)add_info, 1);
+            set((PowerupType)add_info, 1);
             return;
         }
         const int SPECIAL_PROB = (int)(15.0 / ((float)RaceManager::getWorld()->getCurrentNumKarts() /
@@ -251,7 +251,7 @@ void Powerup::hitBonusBox(int n, const Item *item, int add_info)
         {
             //If the driver in the first position has finished, give the driver
             //the parachute.
-            for(unsigned int i=0; i < race_manager->getNumKarts(); ++i)
+            for(unsigned int i=0; i<race_manager->getNumKarts(); ++i)
             {
                 Kart *kart = RaceManager::getKart(i);
                 if(kart->isEliminated() || kart == m_owner) continue;
@@ -291,7 +291,7 @@ void Powerup::hitBonusBox(int n, const Item *item, int add_info)
         else if((PowerupType)add_info==m_type)
         {
             m_number+=n;
-            if(m_number > MAX_POWERUPS) m_number = MAX_POWERUPS;
+            if(m_number>MAX_POWERUPS) m_number = MAX_POWERUPS;
         }
         // Ignore new powerup if it is different from the current one
         m_random.get(100);    // keep random numbers in synch
@@ -301,9 +301,9 @@ void Powerup::hitBonusBox(int n, const Item *item, int add_info)
 
     // Otherwise (server or no network): determine powerup randomly
 
-    //(POWERUP_MAX - 1) is the last valid id. We substract 2 because because we have to
-    //exclude the anvil and the parachute which are handled above, but later we
-    //have to add 1 to prevent having a value of 0 since that isn't a valid powerup.
+    // (POWERUP_MAX - 1) is the last valid id. We substract 2 because because we have to
+    // exclude the anvil and the parachute which are handled above, but later we
+    // have to add 1 to prevent having a value of 0 since that isn't a valid powerup.
     PowerupType newC;
     while(true)
     {

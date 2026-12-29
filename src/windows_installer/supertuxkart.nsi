@@ -1,8 +1,7 @@
 ;--------------------------------------------------------------------------
 ; To use just install NSIS 3.x and compile.
 ; Just be careful to select the good vcredist_86.exe here
-; since the game can be compiled using VC9 or VC10
-;(either rename the file here or in the dir).
+; since the game can be compiled using VC9 or VC10.
 
 ;--------------------------------
 ; Include Modern UI 2
@@ -121,9 +120,9 @@ Section "Main Section" SecMain
 SectionEnd
 
 Section -Prerequisites
-  ; Be careful to select the good vcredist_86.exe here
+
+  ; Be careful to put the good vcredist_86.exe here
   ; since the game can be compiled using VC9 or VC10
-  ; (either rename the file here or in the dir)
   SetOutPath $INSTDIR\prerequisites
   MessageBox MB_YESNO "Install Microsoft VC++ runtime libraries?" /SD IDYES IDNO endVC
     File "..\..\prerequisites\vcredist_x86.exe"

@@ -117,7 +117,7 @@ void KartModel::loadModels()
     m_root->setTransform(move_kart_to_0_z);
 
     // Add Christmas hats if a lisp node is in the .kart file.
-    // Otherwise, ignore it since it's not necessary every kart.
+    // Otherwise, ignore it since it's not necessary for every kart.
     const std::string hat_filename = file_manager->getModelFile("christ_hat.ac");
     if(m_has_christ_hat && !hat_filename.empty())
     {
@@ -228,8 +228,8 @@ void KartModel::loadWheelInfo(const lisp::Lisp* const lisp,
  *                      of mass.
  *  \param wheel_radius Radius of the physics wheels.
  */
-void  KartModel::setDefaultPhysicsPosition(const Vec3 &center_shift,
-                                           float wheel_radius)
+void KartModel::setDefaultPhysicsPosition(const Vec3 &center_shift,
+                                          float wheel_radius)
 {
     for(unsigned int i=0; i<4; i++)
     {
@@ -304,6 +304,58 @@ void KartModel::adjustWheels(float rotation, float steer,
     wheel_rota[3][2] +=  clamped_suspension[3];
     m_wheel_transform[3]->setTransform(wheel_rota);
 }   // adjustWheels
+
+// ----------------------------------------------------------------------------
+/** Creates an independent copy of a kart model. Everything from the kart is 
+*   shared except we create a new root and new wheels transformations, so that
+ *  each kart can rotate its own wheels and suspension without affecting other
+ *  karts using the same model. This is used in Kart::loadData, to avoid
+ *  duplicated karts using the physics of another kart using this same model.
+ */
+KartModel *KartModel::makeCopy() const
+{
+    KartModel *copy = new KartModel(*this);
+    copy->m_root    = NULL;
+    for(unsigned int i=0; i<4; i++) copy->m_wheel_transform[i] = NULL;
+    if(!m_root) return copy;
+
+    // Since this is a copy of the model, we recreate the model
+    // (done above) and then we create new transformations so
+    // each kart can have its own wheel rotations and suspension
+    sgMat4 mat;
+    copy->m_root = new ssgTransform();
+    copy->m_root->ref();
+    m_root->getTransform(mat);
+    copy->m_root->setTransform(mat);
+
+    for(ssgEntity *kid = m_root->getKid(0); kid; kid = m_root->getNextKid())
+    {
+        bool is_wheel_transform = false;
+        for(unsigned int i=0; i<4; i++)
+        {
+            if(kid == m_wheel_transform[i]) 
+                is_wheel_transform = true;
+        }
+
+        // Add every kid from the root (the first kart imported
+        // on the track) except wheel transformations
+        if(!is_wheel_transform) copy->m_root->addKid(kid);
+    }
+
+    for(unsigned int i=0; i<4; i++)
+    {
+        copy->m_wheel_transform[i] = new ssgTransform();
+#ifdef DEBUG
+        copy->m_wheel_transform[i]->setName("wheeltransform");
+#endif
+        if(m_wheel_model[i])
+            copy->m_wheel_transform[i]->addKid(m_wheel_model[i]);
+        copy->m_root->addKid(copy->m_wheel_transform[i]);
+        m_wheel_transform[i]->getTransform(mat);
+        copy->m_wheel_transform[i]->setTransform(mat);
+    }
+    return copy;
+}   // makeCopy
 
 // ----------------------------------------------------------------------------
 /** Puts all wheels in the default position. Used when displaying the karts

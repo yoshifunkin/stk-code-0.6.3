@@ -101,8 +101,10 @@ void SkidMarks::update(float dt)
             delta.length2()<0.0001)
         {
             m_skid_marking = false;
-            m_left[m_current]->makeDList();
-            m_right[m_current]->makeDList();
+
+            // Disabled for PLIB '2.0' tests for now
+            //m_left[m_current]->makeDlist();
+            //m_right[m_current]->makeDList();
             return;
         }
 

@@ -1,6 +1,8 @@
 
 *.lib
-*.exe
+/*.exe
+src/**/*.exe
+prerequisites/vcredist_x86.exe
 *.pdb
 *.dll
 *.obj
@@ -26,8 +28,10 @@
 *.db
 /include
 /libraries
-/prerequisites
 *.exp
 /data/tracks/subseatrack
 history.dat
 /data/tracks/dirty-stunts
+*.rc
+*.bin
+*.vsidx

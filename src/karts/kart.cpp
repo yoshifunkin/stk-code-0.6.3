@@ -62,9 +62,8 @@
 #endif
 
 Kart::Kart (const std::string& kart_name, int position,
-            const btTransform& init_transform) 
-     : TerrainInfo(),
-       Moveable(), m_attachment(this), m_powerup(this)
+            const btTransform& init_transform) : TerrainInfo(),
+            Moveable(), m_attachment(this), m_powerup(this)
 
 #if defined(WIN32) && !defined(__CYGWIN__)
 #  pragma warning(1:4355)
@@ -81,11 +80,12 @@ Kart::Kart (const std::string& kart_name, int position,
     m_smoke_system         = NULL;
     m_nitro                = NULL;
     m_skidmarks            = NULL;
+    m_kart_model           = NULL;
 
     m_view_blocked_by_plunger = 0;
     
     // Set position and heading:
-    m_reset_transform      = init_transform;
+    m_reset_transform         = init_transform;
 
     // Neglecting the roll resistance (which is small for high speeds compared
     // to the air resistance), maximum speed is reached when the engine
@@ -247,7 +247,8 @@ Kart::~Kart()
 
     ssgDeRefDelete(m_shadow);
 
-    if(m_skidmarks) delete m_skidmarks ;
+    if(m_skidmarks) delete m_skidmarks;
+    if(m_kart_model) delete m_kart_model;
 
     RaceManager::getWorld()->getPhysics()->removeKart(this);
     delete m_vehicle;
@@ -988,11 +989,14 @@ void Kart::endRescue()
 void Kart::loadData()
 {
     float r[2] = {-1.0f, 200.0f};
-    ssgEntity *obj = m_kart_properties->getKartModel()->getRoot();
+    // We create a copy in case we have multiple times the same karts
+    m_kart_model = m_kart_properties->getKartModel()->makeCopy();
+    ssgEntity *obj = m_kart_model->getRoot();
     createPhysics();
-
-    SSGHelp::createDisplayLists(obj);  // create all display lists
-    ssgRangeSelector *lod = new ssgRangeSelector ;
+    
+    // Create all display lists
+    SSGHelp::createDisplayLists(obj);
+    ssgRangeSelector *lod = new ssgRangeSelector;
 
     lod->addKid(obj);
     lod->setRanges(r, 2);
@@ -1059,7 +1063,6 @@ void Kart::applyEngineForce(float force)
 void Kart::updateGraphics(const Vec3& off_xyz, const Vec3& off_hpr)
 {
     float wheel_z_axis[4];
-    KartModel *kart_model = m_kart_properties->getKartModel();
     for(unsigned int i=0; i<4; i++)
     {
         // Set the suspension length
@@ -1074,15 +1077,15 @@ void Kart::updateGraphics(const Vec3& off_xyz, const Vec3& off_hpr)
         auto_skid = m_controls.m_steer*30.0f*((AUTO_SKID_VISUAL - m_skidding) / 0.8f);
     else
         auto_skid = m_controls.m_steer*30.0f;
-    kart_model->adjustWheels(m_wheel_rotation, auto_skid,
-                             wheel_z_axis);
+    m_kart_model->adjustWheels(m_wheel_rotation, auto_skid,
+                               wheel_z_axis);
 
     Vec3 center_shift = getGravityCenterShift();
     float X = m_vehicle->getWheelInfo(0).m_chassisConnectionPointCS.getZ()
             - m_default_suspension_length[0]
             - m_vehicle->getWheelInfo(0).m_wheelsRadius
-            - (kart_model->getWheelGraphicsRadius(0)
-            -  kart_model->getWheelGraphicsPosition(0).getZ());
+            - (m_kart_model->getWheelGraphicsRadius(0)
+            -  m_kart_model->getWheelGraphicsPosition(0).getZ());
     center_shift.setZ(X);
 
     if(m_smoke_system)

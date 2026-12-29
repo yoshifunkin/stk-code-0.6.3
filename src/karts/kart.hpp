@@ -94,6 +94,11 @@ private:
     /** Fire when using a nitro. */
     Nitro        *m_nitro;
 
+    /** This kart's own copy of the kart model (own wheel transforms).
+        It is used by loadData, to avoid duplicated karts to use physics
+        from a previous kart using the same model. */
+    KartModel    *m_kart_model;
+
     float         m_wheel_rotation;
     /** For each wheel it stores the suspension length after the karts are at 
      *  the start position, i.e. the suspension will be somewhat compressed.
@@ -128,7 +133,7 @@ protected:
 
     
 public:
-                   Kart(const std::string& kart_name, int position, 
+                   Kart(const std::string& kart_name, int position,
                         const btTransform& init_transform);
     virtual       ~Kart();
     unsigned int   getWorldKartId() const         {return m_world_kart_id;  }

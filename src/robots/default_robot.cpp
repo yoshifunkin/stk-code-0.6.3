@@ -52,8 +52,8 @@
 const TrackInfo *DefaultRobot::m_track_info = NULL;
 int DefaultRobot::m_num_of_track_info_instances = 0;
 
-DefaultRobot::DefaultRobot(const std::string& kart_name,
-                           int position, const btTransform& init_pos, 
+DefaultRobot::DefaultRobot(const std::string& kart_name, int position, 
+                           const btTransform& init_pos, 
                            const Track *track) :
     AutoKart(kart_name, position, init_pos)
 {
