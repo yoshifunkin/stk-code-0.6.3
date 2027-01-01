@@ -112,7 +112,7 @@ class WidgetManager
 
     bool m_default_show_text;
     std::string m_default_text;
-    WidgetFontSize m_default_text_size;
+    int m_default_text_size;
     WidgetFont m_default_font;
     const GLfloat* m_default_text_color;
 
@@ -131,8 +131,6 @@ class WidgetManager
 public:
     int findId(const int TOKEN) const;
 private:
-    void setWgtTextSize(const int TOKEN, const int SIZE);
-
     int calcLineWidth(const int POS);
     int calcLineHeight(const int POS);
     int calcColumnWidth(const int POS);
@@ -174,17 +172,17 @@ public:
 
     Widget *addWgt
     (
-        const int TOKEN, //A number that names the widget.
-        const int MIN_WIDTH, //These values are percentages not pixels. 100%
-                             //is the whole screen.
-        const int MIN_HEIGHT
+        const int TOKEN,      // A number that names the widget.
+        const int MIN_WIDTH,  // These values are percentages not pixels.
+        const int MIN_HEIGHT, // 100% is the whole screen.
+        const int TEXT_SIZE = 24
     );
 
     bool breakLine();
-    void switchOrder(); //This changes the orientation from horizontal to
-                        //vertical. It's reverted at line breaks. There are
-                        //no situations where you cannot use a switch order
-                        //so it should always succeed.
+    void switchOrder(); // This changes the orientation from horizontal to
+                        // vertical. It's reverted at line breaks. There are
+                        // no situations where you cannot use a switch order
+                        // so it should always succeed.
 
     void reset();
 
@@ -233,6 +231,22 @@ public:
     Widget *addImgWgt       (const int TOKEN, const int MIN_WIDTH, 
                              const int MIN_HEIGHT, const char* FILENAME);
 
+    //Widget that adds visible rect & image, white rect, rounded corners with 20% radius
+    //border, and sets the texture
+    Widget *addImgWgtCorners (const int TOKEN, const int MIN_WIDTH,
+                              const int MIN_HEIGHT, const int IMG);
+
+    Widget *addImgWgtCorners (const int TOKEN, const int MIN_WIDTH, 
+                              const int MIN_HEIGHT, const char* FILENAME);
+
+    //Widget that adds visible rect & image, white rect, rounded corners with 20% radius
+    //border, and sets the texture
+    Widget *addImgWgtBorders (const int TOKEN, const int MIN_WIDTH,
+                              const int MIN_HEIGHT, const int IMG);
+
+    Widget *addImgWgtBorders (const int TOKEN, const int MIN_WIDTH, 
+                              const int MIN_HEIGHT, const char* FILENAME);
+
     //Selectable widget with visible rect & image, rounded corners with 20% radius,
     //gray rect and texture
     Widget *addImgButtonWgt (const int TOKEN, const int MIN_WIDTH, 
@@ -260,7 +274,7 @@ public:
     (
         const bool SHOW,
         const std::string TEXT,
-        const WidgetFontSize SIZE,
+        const int TEXT_SIZE,
         const WidgetFont FONT,
         const GLfloat* const COLOR,
         const bool RESIZE_WGT
@@ -321,9 +335,8 @@ public:
     void showWgtTexture(const int TOKEN);
     void hideWgtTexture(const int TOKEN);
 
-    void setWgtText(const int TOKEN, const char* TEXT);
-    void setWgtText(const int TOKEN, const std::string TEXT);
-    void setWgtFont(const int TOKEN, const WidgetFont FONT);
+    void setWgtText(const int TOKEN, const int SIZE, const char* TEXT);
+    void setWgtText(const int TOKEN, const int SIZE, const std::string TEXT);
     void setWgtTextColor(const int TOKEN, const GLfloat* const COLOR);
     void setWgtResizeToText(const int TOKEN, const bool RESIZE);
     void showWgtText(const int TOKEN);
@@ -372,6 +385,7 @@ public:
 		             WidgetDirection hori, float percentage_x, 
 		             WidgetDirection verti, float percentage_y);
 	void sameWidth(int widget_min, int widget_max);
+    void sameHeight(int widget_min, int widget_max);
 };
 
 extern WidgetManager *widget_manager;

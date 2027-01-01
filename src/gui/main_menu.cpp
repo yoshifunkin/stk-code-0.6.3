@@ -50,33 +50,37 @@ MainMenu::MainMenu()
     std::vector<const Challenge*> all_challenges=unlock_manager->getActiveChallenges();
     const bool challenges_active = all_challenges.size()>0 && network_manager->getMode()==NetworkManager::NW_NONE;
     
+    int HEIGHT=15;
     const int WIDTH=30;
-    widget_manager->addTextButtonWgt(WTOK_SINGLE, 30, 7, 20, _("Single Player"));
-    widget_manager->addTextButtonWgt(WTOK_MULTI, 30, 7, 20, _("Splitscreen"));
+    widget_manager->addTextButtonWgt(WTOK_SINGLE, 30, 8, 18, _("Single Player"));
+    widget_manager->addTextButtonWgt(WTOK_MULTI, 30, 7, 18, _("Splitscreen"));
 
     // Only display the networking entry when not already connected (and networking is enabled)
     if(network_manager->getMode()==NetworkManager::NW_NONE && stk_config->m_enable_networking)
-        widget_manager->addTextButtonWgt(WTOK_NETWORK, WIDTH, 7, 20, _("Networking"));
+        widget_manager->addTextButtonWgt(WTOK_NETWORK, WIDTH, 7, 18, _("Networking"));
 
     if(challenges_active)
-        widget_manager->addTextButtonWgt(WTOK_CHALLENGES, WIDTH, 7, 20, _("Challenges"));
+    {
+        HEIGHT = 5;
+        widget_manager->addTextButtonWgt(WTOK_CHALLENGES, WIDTH, 7, 18, _("Challenges"));
+    }
 
-    widget_manager->addTextButtonWgt(WTOK_OPTIONS, WIDTH, 7, 20, _("Options"));
-    widget_manager->addTextButtonWgt(WTOK_QUIT, WIDTH, 7, 20, _("Quit"));
+    widget_manager->addTextButtonWgt(WTOK_OPTIONS, WIDTH, 7, 18, _("Options"));
+    widget_manager->addTextButtonWgt(WTOK_QUIT, WIDTH, 8, 18, _("Quit"));
 
     if(user_config->getWarning()!="")
     {
-        widget_manager->addTextWgt(WTOK_WARNING, 80, 7, 20, user_config->getWarning().c_str());
+        widget_manager->addTextWgt(WTOK_WARNING, 80, 7, 18, user_config->getWarning().c_str());
         widget_manager->hideWgtRect(WTOK_WARNING);
     }
     else
-        widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, WIDTH, 7);
+        widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 30, 7);
 
-    widget_manager->addTextButtonWgt(WTOK_HELP, WIDTH, 7, 20, _("Help"));
+    widget_manager->addTextButtonWgt(WTOK_HELP, WIDTH, 7, 13, _("Help"));
 
-    widget_manager->addTextButtonWgt(WTOK_CREDITS, WIDTH, 7, 20, _("Credits"));
+    widget_manager->addTextButtonWgt(WTOK_CREDITS, WIDTH, 7, 13, _("Credits"));
     
-    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, WIDTH, 15);
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, WIDTH, HEIGHT);
 
     widget_manager->activateWgt(WTOK_SINGLE);
     widget_manager->layout(WGT_AREA_ALL);
@@ -92,60 +96,60 @@ MainMenu::~MainMenu()
 //-----------------------------------------------------------------------------
 void MainMenu::select()
 {
-    switch ( widget_manager->getSelectedWgt() )
+    switch(widget_manager->getSelectedWgt())
     {
-    case WTOK_SINGLE:
-        race_manager->setNumLocalPlayers(1);
-        race_manager->setNumPlayers(1); // reset since this is used to determine the minimum number of players
-        // The clients do not do any  mode selection, they go immediately
-        // to the character selection screen.
-        if(network_manager->getMode()==NetworkManager::NW_CLIENT)
-        {
-            menu_manager->pushMenu(MENUID_CHARSEL_P1);
-        }
-        else
-        {
-            menu_manager->pushMenu(MENUID_GAMEMODE);
-        }
-        break;
-    case WTOK_MULTI:
-        menu_manager->pushMenu(MENUID_NUMPLAYERS);
-        break;
-    case WTOK_NETWORK:
-        menu_manager->pushMenu(MENUID_NETWORK_GUI);
-        break;
-    case WTOK_CHALLENGES:
-        menu_manager->pushMenu(MENUID_CHALLENGES);
-        break;
-    case WTOK_OPTIONS:
-        menu_manager->pushMenu(MENUID_OPTIONS);
-        break;
+        case WTOK_SINGLE:
+            race_manager->setNumLocalPlayers(1);
+            race_manager->setNumPlayers(1); // reset since this is used to determine the minimum number of players
+            // The clients do not do any  mode selection, they go immediately
+            // to the character selection screen.
+            if(network_manager->getMode()==NetworkManager::NW_CLIENT)
+            {
+                menu_manager->pushMenu(MENUID_CHARSEL_P1);
+            }
+            else
+            {
+                menu_manager->pushMenu(MENUID_GAMEMODE);
+            }
+            break;
+        case WTOK_MULTI:
+            menu_manager->pushMenu(MENUID_NUMPLAYERS);
+            break;
+        case WTOK_NETWORK:
+            menu_manager->pushMenu(MENUID_NETWORK_GUI);
+            break;
+        case WTOK_CHALLENGES:
+            menu_manager->pushMenu(MENUID_CHALLENGES);
+            break;
+        case WTOK_OPTIONS:
+            menu_manager->pushMenu(MENUID_OPTIONS);
+            break;
 
-    case WTOK_QUIT:
-        menu_manager->pushMenu(MENUID_EXITGAME);
-        break;
-    case WTOK_HELP:
-        menu_manager->pushMenu(MENUID_HELP1);
-        break;
-    case WTOK_CREDITS:
-        menu_manager->pushMenu(MENUID_CREDITS);
-        break;
+        case WTOK_QUIT:
+            menu_manager->pushMenu(MENUID_EXITGAME);
+            break;
+        case WTOK_HELP:
+            menu_manager->pushMenu(MENUID_HELP1);
+            break;
+        case WTOK_CREDITS:
+            menu_manager->pushMenu(MENUID_CREDITS);
+            break;
     }
 }
 
 //-----------------------------------------------------------------------------
 void MainMenu::handle(GameAction ga, int value)
 {
-    switch ( ga )
+    switch(ga)
     {
-    case GA_LEAVE:
-        if(!value) break;
-        menu_manager->pushMenu(MENUID_EXITGAME);
-        break;
+        case GA_LEAVE:
+            if(!value) break;
+            menu_manager->pushMenu(MENUID_EXITGAME);
+            break;
 
-    default:
-        BaseGUI::handle(ga, value);
-        break;
+        default:
+            BaseGUI::handle(ga, value);
+            break;
     }
 }
 

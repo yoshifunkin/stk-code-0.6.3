@@ -98,7 +98,6 @@ Widget::~Widget()
     {
         glDeleteLists(m_border_list, 1);
     }
-
 }
 
 //-----------------------------------------------------------------------------
@@ -116,7 +115,7 @@ void Widget::setPosition(WidgetDirection horizontal, float percentage_horizontal
     // left-most widget will be positioned relative to the side of the screen
     if(!w_hori)
     {
-        if(m_horizontal==WGT_DIR_LEFT_WIDGET ) m_horizontal = WGT_DIR_FROM_RIGHT;
+        if(m_horizontal==WGT_DIR_LEFT_WIDGET)  m_horizontal = WGT_DIR_FROM_RIGHT;
         if(m_horizontal==WGT_DIR_RIGHT_WIDGET) m_horizontal = WGT_DIR_FROM_LEFT;
     }
     m_vertical          = vertical;
@@ -137,39 +136,42 @@ void Widget::layout()
         std::cerr << "Warning: layout called for widget without fixed position.\n";
         return;
     }
-    if( !createRect() ) return;
+    if(!createRect()) return;
 
     switch(m_horizontal)
     {
-    case WGT_DIR_FROM_LEFT: 
-        m_x = (int)(user_config->m_width*m_percentage_x); break;
-    case WGT_DIR_FROM_RIGHT:
-        m_x = (int)(user_config->m_width*(1-m_percentage_x)-m_width); break;
-    case WGT_DIR_CENTER:
-        m_x = (int)((user_config->m_width-m_width)*0.5f); break;
-    case WGT_DIR_LEFT_WIDGET:
-        m_x = m_widget_horizontal->m_x - m_width; break;
-    case WGT_DIR_RIGHT_WIDGET:
-        m_x = m_widget_horizontal->m_x+m_widget_horizontal->m_width
-            + (int)(user_config->m_width*m_percentage_x); break;
-    default:
-        break;
+        case WGT_DIR_FROM_LEFT: 
+            m_x = (int)(user_config->m_width*m_percentage_x); break;
+        case WGT_DIR_FROM_RIGHT:
+            m_x = (int)(user_config->m_width*(1-m_percentage_x)-m_width); break;
+        case WGT_DIR_CENTER:
+            m_x = (int)((user_config->m_width-m_width)*0.5f); break;
+        case WGT_DIR_CENTER_WIDGET:
+            m_x = m_widget_horizontal->m_x
+                + (m_widget_horizontal->m_width - m_width)/2; break;
+        case WGT_DIR_LEFT_WIDGET:
+            m_x = m_widget_horizontal->m_x - m_width; break;
+        case WGT_DIR_RIGHT_WIDGET:
+            m_x = m_widget_horizontal->m_x+m_widget_horizontal->m_width
+                + (int)(user_config->m_width*m_percentage_x); break;
+        default:
+            break;
     }   // switch
 
     switch(m_vertical)
     {
-    case WGT_DIR_FROM_TOP: 
-        m_y = (int)(user_config->m_height*(1-m_percentage_y)-m_height); break;
-    case WGT_DIR_FROM_BOTTOM:
-        m_y = (int)(user_config->m_height*m_percentage_y); break;
-    case WGT_DIR_CENTER:
-        m_y = (int)((user_config->m_height-m_height)*0.5f); break;
-    case WGT_DIR_ABOVE_WIDGET:
-        m_y = m_widget_vertical->m_y + m_widget_vertical->m_height; break;
-    case WGT_DIR_UNDER_WIDGET:
-        m_y = m_widget_vertical->m_y-m_height-(int)(m_percentage_y*user_config->m_height); break;
-    default:
-        break;
+        case WGT_DIR_FROM_TOP: 
+            m_y = (int)(user_config->m_height*(1-m_percentage_y)-m_height); break;
+        case WGT_DIR_FROM_BOTTOM:
+            m_y = (int)(user_config->m_height*m_percentage_y); break;
+        case WGT_DIR_CENTER:
+            m_y = (int)((user_config->m_height-m_height)*0.5f); break;
+        case WGT_DIR_ABOVE_WIDGET:
+            m_y = m_widget_vertical->m_y + m_widget_vertical->m_height; break;
+        case WGT_DIR_UNDER_WIDGET:
+            m_y = m_widget_vertical->m_y-m_height-(int)(m_percentage_y*user_config->m_height); break;
+        default:
+            break;
     }   // switch
 
 }   // layout
@@ -189,7 +191,6 @@ void Widget::resizeToText()
         float left, right, bottom, top;
         const float size = (float)m_text_size * (float)user_config->m_width/800.0f;
         m_font->getBBoxMultiLine(m_text, size, 0, &left, &right, &bottom, &top);
-
 
         const float WIDTH_SCALE = (float)user_config->m_width / 800.0f;
         int padding = (int)(8.0f * WIDTH_SCALE + 0.5f);

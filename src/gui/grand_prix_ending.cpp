@@ -88,7 +88,7 @@ GrandPrixEnd::GrandPrixEnd()
     widget_manager->addWgt(WTOK_TITLE, 60, 10);
     widget_manager->showWgtRect(WTOK_TITLE);
     widget_manager->showWgtText(WTOK_TITLE);
-    widget_manager->setWgtText(WTOK_TITLE, output);
+    widget_manager->setWgtText(WTOK_TITLE, 10, output);
     widget_manager->breakLine();
 
     m_score = new char[MAX_STR_LEN*NUM_KARTS];
@@ -121,7 +121,7 @@ GrandPrixEnd::GrandPrixEnd()
         widget_manager->addWgt(WTOK_FIRSTKART + i, 40, 5);
         widget_manager->showWgtRect(WTOK_FIRSTKART + i);
         widget_manager->showWgtText(WTOK_FIRSTKART + i);
-        widget_manager->setWgtText(WTOK_FIRSTKART + i,
+        widget_manager->setWgtText(WTOK_FIRSTKART + i, 10,
             (char*)(m_score + MAX_STR_LEN * i));
         widget_manager->breakLine();
     }
@@ -134,11 +134,11 @@ GrandPrixEnd::GrandPrixEnd()
     widget_manager->showWgtText(WTOK_QUIT);
     if(unlock_manager->getUnlockedFeatures().size()>0)
     {
-        widget_manager->setWgtText(WTOK_QUIT, _("Continue"));
+        widget_manager->setWgtText(WTOK_QUIT, 10, _("Continue"));
     }
     else
     {
-        widget_manager->setWgtText(WTOK_QUIT, _("Back to the main menu"));
+        widget_manager->setWgtText(WTOK_QUIT, 10, _("Back to the main menu"));
     }
 
     widget_manager->layout(WGT_AREA_TOP);

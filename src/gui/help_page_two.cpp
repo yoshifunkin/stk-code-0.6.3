@@ -48,13 +48,13 @@ HelpPageTwo::HelpPageTwo()
     (
         false,
         "",
-        WGT_FNT_SML,
+        10,
         WGT_FONT_GUI,
         WGT_WHITE,
         false
     );
 
-    widget_manager->addTextWgt(WTOK_MSG, 100, 7, 20,
+    widget_manager->addTextWgt(WTOK_MSG, 100, 7, 15,
         _("To help you win, there are certain powerups you can grab:"));
     widget_manager->breakLine();
 
@@ -62,7 +62,7 @@ HelpPageTwo::HelpPageTwo()
     widget_manager->addImgWgt(WTOK_IMG1, 10, 12,
         powerup_manager->getIcon(POWERUP_BUBBLEGUM)->getState()->getTextureHandle());
 
-    widget_manager->addTextWgt(WTOK_TXT1, 90, 12, 20,
+    widget_manager->addTextWgt(WTOK_TXT1, 90, 12, 15,
         _("BubbleGum - leave a sticky pink puddle behind you"));
     widget_manager->setWgtRoundCorners( WTOK_TXT1, WGT_AREA_RGT );
     widget_manager->breakLine();
@@ -71,7 +71,7 @@ HelpPageTwo::HelpPageTwo()
     widget_manager->addImgWgt(WTOK_IMG2, 10, 12,
         powerup_manager->getIcon(POWERUP_CAKE)->getState()->getTextureHandle());
 
-    widget_manager->addTextWgt(WTOK_TXT2, 90, 12, 20,
+    widget_manager->addTextWgt(WTOK_TXT2, 90, 12, 15,
         _("Cake - thrown at the closest rival,\nbest on short ranges and long straights"));
     widget_manager->setWgtRoundCorners( WTOK_TXT2, WGT_AREA_RGT );
     widget_manager->breakLine();
@@ -80,16 +80,16 @@ HelpPageTwo::HelpPageTwo()
     widget_manager->addImgWgt(WTOK_IMG3, 10, 12,
         powerup_manager->getIcon(POWERUP_BOWLING)->getState()->getTextureHandle());
 
-    widget_manager->addTextWgt(WTOK_TXT3, 90, 12, 20,
+    widget_manager->addTextWgt(WTOK_TXT3, 90, 12, 15,
         _("Bowling Ball - bounces off walls. If you are looking back,\nit will be thrown backwards."));
-    widget_manager->setWgtRoundCorners( WTOK_TXT3, WGT_AREA_RGT );
+    widget_manager->setWgtRoundCorners(WTOK_TXT3, WGT_AREA_RGT);
     widget_manager->breakLine();
 
     // ------ zipper -----
     widget_manager->addImgWgt(WTOK_IMG4, 10, 12,
         powerup_manager->getIcon(POWERUP_ZIPPER)->getState()->getTextureHandle());
 
-    widget_manager->addTextWgt(WTOK_TXT4, 90, 12, 20,
+    widget_manager->addTextWgt(WTOK_TXT4, 90, 12, 15,
                              _("Zipper - speed boost"));
     widget_manager->setWgtRoundCorners(WTOK_TXT4, WGT_AREA_RGT);
     widget_manager->breakLine();
@@ -98,7 +98,7 @@ HelpPageTwo::HelpPageTwo()
     widget_manager->addImgWgt(WTOK_IMG5, 10, 12,
         powerup_manager->getIcon(POWERUP_PARACHUTE)->getState()->getTextureHandle());
 
-    widget_manager->addTextWgt(WTOK_TXT5, 90, 12, 20,
+    widget_manager->addTextWgt(WTOK_TXT5, 90, 12, 15,
         _("Parachute - slows down all karts in a better position!"));
     widget_manager->setWgtRoundCorners(WTOK_TXT5, WGT_AREA_RGT);
     widget_manager->breakLine();
@@ -107,7 +107,7 @@ HelpPageTwo::HelpPageTwo()
     widget_manager->addImgWgt(WTOK_IMG6, 10, 12,
         powerup_manager->getIcon(POWERUP_ANVIL)->getState()->getTextureHandle());
 
-    widget_manager->addTextWgt(WTOK_TXT6, 90, 12, 20,
+    widget_manager->addTextWgt(WTOK_TXT6, 90, 12, 15,
         _("Anvil - slows down greatly the kart in the first position"));
     widget_manager->setWgtRoundCorners(WTOK_TXT6, WGT_AREA_RGT);
     widget_manager->breakLine();
@@ -116,24 +116,27 @@ HelpPageTwo::HelpPageTwo()
     widget_manager->addImgWgt(WTOK_IMG7, 10, 12,
                               powerup_manager->getIcon(POWERUP_PLUNGER)->getState()->getTextureHandle());
     
-    widget_manager->addTextWgt(WTOK_TXT7, 90, 12, 20,
+    widget_manager->addTextWgt(WTOK_TXT7, 90, 12, 15,
                               _("Plunger - throw straight to pull an opponent back,\nor throw while looking back to make one lose sight!"));
-    widget_manager->setWgtRoundCorners(WTOK_TXT7, WGT_AREA_RGT);
     widget_manager->breakLine();
 
     /*Buttons at the bottom*/
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 100, 2);
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 2);
     widget_manager->breakLine();
-    widget_manager->addTextButtonWgt(WTOK_FIRST_PAGE, 30, 7, 20,
+    widget_manager->addTextButtonWgt(WTOK_FIRST_PAGE, 28, 7, 12,
                                     _("< Back"));
 
-    widget_manager->addTextButtonWgt(WTOK_QUIT, 40, 7, 20,
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 1, 1);
+
+    widget_manager->addTextButtonWgt(WTOK_QUIT, 38, 7, 12,
                                     _("Back to the menu"));
 
-    widget_manager->addTextButtonWgt(WTOK_THIRD_PAGE, 30, 7, 20,
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 1, 1);
+
+    widget_manager->addTextButtonWgt(WTOK_THIRD_PAGE, 28, 7, 12,
                                     _("Next >"));
     
-    widget_manager->layout( WGT_AREA_TOP );
+    widget_manager->layout(WGT_AREA_TOP);
 }   // HelpMenu
 
 //-----------------------------------------------------------------------------

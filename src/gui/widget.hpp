@@ -37,24 +37,23 @@
 #endif
 
 #ifdef __APPLE__
-#  include <OpenGL/gl.h>
+#  include <OpenGL/glew.h>
 #else
 #  ifdef WIN32
 #    define WIN32_LEAN_AND_MEAN
 #    include <windows.h>
 #  endif
-#  include <GL/gl.h>
+#  include <GL/glew.h>
 #endif
 #include "gui/font.hpp"
 #include "user_config.hpp"
 
 // For widgets with fixed position
 enum WidgetDirection{WGT_DIR_FROM_LEFT, WGT_DIR_FROM_RIGHT, 
-                     WGT_DIR_LEFT_WIDGET, WGT_DIR_RIGHT_WIDGET, WGT_DIR_CENTER,
+                     WGT_DIR_LEFT_WIDGET, WGT_DIR_RIGHT_WIDGET, 
+                     WGT_DIR_CENTER, WGT_DIR_CENTER_WIDGET,
                      WGT_DIR_FROM_TOP, WGT_DIR_FROM_BOTTOM,
                      WGT_DIR_ABOVE_WIDGET, WGT_DIR_UNDER_WIDGET};
-
-enum WidgetFontSize {WGT_FNT_SML = 18, WGT_FNT_MED = 24, WGT_FNT_LRG = 30};
 
 enum WidgetArea //One of the uses of this, is for rounded corners
 {

@@ -38,9 +38,9 @@ enum WidgetTokens
 Options::Options()
 {
     widget_manager->switchOrder();
-    widget_manager->addTextWgt(WTOK_TITLE, 45, 7, 20, _("Options"));
+    widget_manager->addTextWgt(WTOK_TITLE, 40, 7, 18, _("Options"));
     widget_manager->hideWgtRect(WTOK_TITLE);
-    widget_manager->addTextButtonWgt(WTOK_CONTROLS, 45, 7, 20, _("Player Config"));
+    widget_manager->addTextButtonWgt(WTOK_CONTROLS, 40, 7, 15, _("Player Config"));
 
     // Don't display the fullscreen menu when called from within the race.
     // The fullscreen mode will reload all textures, reload the models,
@@ -48,14 +48,14 @@ Options::Options()
     // to windows, who discards all textures, ...)
     if(!menu_manager->isSomewhereOnStack(MENUID_RACE))
     {
-        widget_manager->addTextButtonWgt(WTOK_DISPLAY, 45, 7, 20, _("Display"));
+        widget_manager->addTextButtonWgt(WTOK_DISPLAY, 40, 7, 15, _("Display"));
     }
 
-    widget_manager->addTextButtonWgt(WTOK_SOUND, 45, 7, 20, _("Sound"));
+    widget_manager->addTextButtonWgt(WTOK_SOUND, 40, 7, 15, _("Sound"));
 
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 1, 7);
 
-    widget_manager->addTextButtonWgt(WTOK_QUIT, 45, 7, 20,
+    widget_manager->addTextButtonWgt(WTOK_QUIT, 40, 7, 12,
         _("Press <ESC> to go back"));
 
     widget_manager->layout(WGT_AREA_ALL);
@@ -70,29 +70,29 @@ Options::~Options()
 // -----------------------------------------------------------------------------
 void Options::select()
 {
-    switch ( widget_manager->getSelectedWgt() )
+    switch(widget_manager->getSelectedWgt())
     {
-    case WTOK_CONTROLS:
-        menu_manager->pushMenu(MENUID_CONFIG_CONTROLS);
-        break;
-    case WTOK_DISPLAY:
-        menu_manager->pushMenu(MENUID_CONFIG_DISPLAY);
-        break;
-    case WTOK_SOUND:
-        menu_manager->pushMenu(MENUID_CONFIG_SOUND);
-        break;
-    case WTOK_QUIT:
-        //FIXME: this shouldn't be in this screen
-        // Make config changes permanent.
-        user_config->saveConfig();
+        case WTOK_CONTROLS:
+            menu_manager->pushMenu(MENUID_CONFIG_CONTROLS);
+            break;
+        case WTOK_DISPLAY:
+            menu_manager->pushMenu(MENUID_CONFIG_DISPLAY);
+            break;
+        case WTOK_SOUND:
+            menu_manager->pushMenu(MENUID_CONFIG_SOUND);
+            break;
+        case WTOK_QUIT:
+            //FIXME: this shouldn't be in this screen
+            // Make config changes permanent.
+            user_config->saveConfig();
 
-        menu_manager->popMenu();
-        break;
-    default:
-        break;
+            menu_manager->popMenu();
+            break;
+        default : break;
     }  // switch
 }
 
+// -----------------------------------------------------------------------------
 void Options::handle(GameAction action, int value)
 {
     // Save config on leave.

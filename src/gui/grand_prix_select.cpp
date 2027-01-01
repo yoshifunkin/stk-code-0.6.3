@@ -54,19 +54,19 @@ GrandPrixSelect::GrandPrixSelect() : m_curr_track_img(0), m_clock(0.0f)
     {
         const GrandPrixData *gp = grand_prix_manager->getGrandPrix(i);
         if(unlock_manager->isLocked(gp->getId())) continue;
-        widget_manager->addTextButtonWgt(WTOK_FIRSTPRIX + nId, 60, 7, 20, gp->getName() );
+        widget_manager->addTextButtonWgt(WTOK_FIRSTPRIX + nId, 60, 7, 15, gp->getName());
         m_gp_index.push_back(i);
         nId++;
     }   // for i
 
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 1);
 
-    widget_manager->addTextWgt(WTOK_DESCRIPTION, 80, 7, 20, _("No Grand Prix selected"));
+    widget_manager->addTextWgt(WTOK_DESCRIPTION, 80, 7, 15, _("No Grand Prix selected"));
+    widget_manager->breakLine();
     widget_manager->hideWgtRect(WTOK_DESCRIPTION);
     widget_manager->breakLine();
-    widget_manager->breakLine();
 
-    widget_manager->addTextWgt(WTOK_TRACKS, 60, 40, 20, _("No Grand Prix selected"));
+    widget_manager->addTextWgt(WTOK_TRACKS, 60, 40, 15, _("No Grand Prix selected"));
     widget_manager->enableWgtScroll(WTOK_TRACKS);
     widget_manager->setWgtYScrollSpeed(WTOK_TRACKS, -60);
 
@@ -77,7 +77,7 @@ GrandPrixSelect::GrandPrixSelect() : m_curr_track_img(0), m_clock(0.0f)
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 1);
     widget_manager->breakLine();
 
-    widget_manager->addTextButtonWgt(WTOK_QUIT, 40, 7, 20, _("Press <ESC> to go back"));
+    widget_manager->addTextButtonWgt(WTOK_QUIT, 30, 5, 11, _("Press <ESC> to go back"));
 
     widget_manager->layout(WGT_AREA_ALL);
 }   // GrandPrixSelect
@@ -93,14 +93,14 @@ void GrandPrixSelect::update(float dt)
 {
     const int SELECTED_TOKEN = widget_manager->getSelectedWgt();
 
-    if( widget_manager->selectionChanged() &&
-        !( SELECTED_TOKEN < WTOK_FIRSTPRIX ))
+    if(widget_manager->selectionChanged() &&
+       !(SELECTED_TOKEN < WTOK_FIRSTPRIX))
     {
         const int NUM           = m_gp_index[SELECTED_TOKEN - WTOK_FIRSTPRIX];
         const GrandPrixData *gp = grand_prix_manager->getGrandPrix(NUM);
         const int NUM_TRACKS    = gp->getTrackCount();
 
-        widget_manager->setWgtText(WTOK_DESCRIPTION, gp->getDescription());
+        widget_manager->setWgtText(WTOK_DESCRIPTION, 12, gp->getDescription());
 
 
         std::string track_list;
@@ -108,10 +108,10 @@ void GrandPrixSelect::update(float dt)
 
         for( int i = 0; i < NUM_TRACKS; ++i )
         {
-            track_list.append( track_manager->getTrack( m_gp_tracks[i] )->getName() );
+            track_list.append( track_manager->getTrack(m_gp_tracks[i])->getName());
             track_list.push_back('\n');
         }
-        widget_manager->setWgtText( WTOK_TRACKS, track_list );
+        widget_manager->setWgtText(WTOK_TRACKS, 15, track_list);
 
 
         std::string img_filename;
@@ -121,14 +121,14 @@ void GrandPrixSelect::update(float dt)
 
         for( int i = 0; i < NUM_TRACKS; ++i )
         {
-            img_filename = track_manager->getTrack( m_gp_tracks[i] )->getTopviewFile();
-            if( img_filename.empty() )
+            img_filename = track_manager->getTrack(m_gp_tracks[i])->getTopviewFile();
+            if(img_filename.empty())
             {
-                img_filename = track_manager->getTrack( m_gp_tracks[i] )->getScreenshotFile();
-                if( img_filename.empty() ) continue;
+                img_filename = track_manager->getTrack(m_gp_tracks[i])->getScreenshotFile();
+                if(img_filename.empty()) continue;
             }
 
-            mat = material_manager->getMaterial( img_filename, true );
+            mat = material_manager->getMaterial(img_filename, true);
 
             m_track_imgs.push_back(mat->getState()->getTextureHandle());
         }
@@ -172,7 +172,7 @@ void GrandPrixSelect::update(float dt)
 }
 
 //-----------------------------------------------------------------------------
-//FIXME:Should select() be renamed for 'click()' or 'enter()' or something?
+//FIXME: Should select() be renamed for 'click()' or 'enter()' or something?
 void GrandPrixSelect::select()
 {
     const int CLICKED_TOKEN = widget_manager->getSelectedWgt();

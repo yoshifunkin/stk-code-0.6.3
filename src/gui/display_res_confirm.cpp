@@ -47,17 +47,17 @@ DisplayResConfirm::DisplayResConfirm( const bool FROM_WINDOW_ ) :
     m_counter = 5; // Number of seconds in which to confirm
 
     widget_manager->switchOrder();
-    widget_manager->addTextWgt(WTOK_TITLE, 70, 7, 20,
+    widget_manager->addTextWgt(WTOK_TITLE, 70, 7, 18,
         _("Confirm Resolution Within 5 Seconds"));
     widget_manager->hideWgtRect(WTOK_TITLE);
     
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 40, 2);
 
-    widget_manager->addTextButtonWgt(WTOK_APPLY_RES, 40, 7, 20, _("Confirm Resolution"));
+    widget_manager->addTextButtonWgt(WTOK_APPLY_RES, 40, 7, 15, _("Confirm Resolution"));
 
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 40, 2);
 
-    widget_manager->addTextButtonWgt(WTOK_QUIT, 40, 7, 20, _("Press <ESC> to Cancel"));
+    widget_manager->addTextButtonWgt(WTOK_QUIT, 40, 7, 12, _("Press <ESC> to Cancel"));
 
     widget_manager->layout(WGT_AREA_ALL);
 
@@ -77,7 +77,7 @@ DisplayResConfirm::~DisplayResConfirm()
 //-----------------------------------------------------------------------------
 void DisplayResConfirm::select()
 {
-    switch ( widget_manager->getSelectedWgt())
+    switch(widget_manager->getSelectedWgt())
     {
     case WTOK_APPLY_RES:
         user_config->m_prev_width = user_config->m_width;
@@ -103,11 +103,11 @@ void DisplayResConfirm::select()
 //-----------------------------------------------------------------------------
 void DisplayResConfirm::countdown()
 {
-    if (m_counter > 1)
+    if(m_counter > 1)
     {
         m_counter--;
         snprintf(m_count, MAX_MESSAGE_LENGTH, _("Confirm Resolution Within %d Seconds"), m_counter);
-        widget_manager->setWgtText( WTOK_TITLE, m_count );
+        widget_manager->setWgtText(WTOK_TITLE, 18, m_count);
     }
     else
     {
@@ -118,7 +118,7 @@ void DisplayResConfirm::countdown()
         o << user_config->m_width << "x" << user_config->m_height;
         user_config->m_blacklist_res.push_back (o.str());
 
-        if( FROM_WINDOW )
+        if(FROM_WINDOW)
         {
             inputDriver->toggleFullscreen();
             user_config->m_prev_windowed = false;
@@ -133,43 +133,43 @@ void DisplayResConfirm::countdown()
 //-----------------------------------------------------------------------------
 void DisplayResConfirm::handle(GameAction ga, int value)
 {
-    switch ( ga )
+    switch(ga)
     {
-    case GA_LEAVE:
-        if (value)
+        case GA_LEAVE:
+            if (value)
+                break;
+            SDL_RemoveTimer(m_timer);
+            if (FROM_WINDOW)
+            {
+                inputDriver->toggleFullscreen();
+                user_config->m_crashed = false;
+                user_config->saveConfig();
+            }
+            menu_manager->popMenu();
             break;
-        SDL_RemoveTimer(m_timer);
-        if (FROM_WINDOW)
-        {
-            inputDriver->toggleFullscreen();
-            user_config->m_crashed = false;
-            user_config->saveConfig();
-        }
-        menu_manager->popMenu();
-        break;
 
-    default:
-        BaseGUI::handle(ga, value);
-        break;
+        default:
+            BaseGUI::handle(ga, value);
+            break;
     }
 }
 
 //=============================================================================
 Uint32 timeout(Uint32 interval, void *param)
 {
-        SDL_Event event;
-        SDL_UserEvent userevent;
+    SDL_Event event;
+    SDL_UserEvent userevent;
 
-        userevent.type = SDL_USEREVENT;
-        userevent.code = 0;
-        userevent.data1 = NULL;
-        userevent.data2 = NULL;
+    userevent.type = SDL_USEREVENT;
+    userevent.code = 0;
+    userevent.data1 = NULL;
+    userevent.data2 = NULL;
 
-        event.type = SDL_USEREVENT;
-        event.user = userevent;
+    event.type = SDL_USEREVENT;
+    event.user = userevent;
 
-        SDL_PushEvent(&event);
+    SDL_PushEvent(&event);
 
-        return (interval);
+    return (interval);
 }
 

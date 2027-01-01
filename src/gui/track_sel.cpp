@@ -48,39 +48,44 @@ TrackSel::TrackSel()
 {
     const int HEIGHT = 10;
 
-    const float arrows_x = 0.15f;
+    const float arrows_x = 0.157f;
     
     Widget *prev_widget=NULL, *w;
-    w = widget_manager->addTextButtonWgt(WTOK_UP, 20, HEIGHT/2, 20, "^");
+    w = widget_manager->addTextButtonWgt(WTOK_UP, 20, HEIGHT/2, 13, "^");
     w->setPosition(WGT_DIR_FROM_RIGHT, arrows_x, WGT_DIR_UNDER_WIDGET, 0.12f);
     prev_widget = w;
     for (unsigned int i = 0; i <m_max_entries; i++)
     {
         float offset = (float)(m_max_entries-1)/2.0f+(float)abs((int)(i-(m_max_entries-1)/2))*0.7f+1.0f;
-        w = widget_manager->addTextButtonWgt(WTOK_TRACK0+i, 40, HEIGHT, 20, "");
+        w = widget_manager->addTextButtonWgt(WTOK_TRACK0+i, 40, HEIGHT, 15, "");
         w->setPosition(WGT_DIR_FROM_RIGHT, 0.03f*offset-0.12f, NULL, 
                        WGT_DIR_UNDER_WIDGET, 0.f, prev_widget);
         prev_widget = w;
     }   // for i
     widget_manager->sameWidth(WTOK_TRACK0, WTOK_TRACK0+m_max_entries-1);
 
-    w = widget_manager->addTextButtonWgt(WTOK_DOWN, 20, HEIGHT/2, 20, "v");
+    // FIXME: \xA4 is used for arrow pointing down, but the game doesn't support unicode
+    // format, so we have to do a ugly hack with the font, by making it believe that
+    // it uses "¤", but then displays a reversed "^". This hack is found in the 
+    // DomesticManners.txf font itself, but can be fixed if we implement support
+    // for unicode format. This is a fast solution for now.
+    w = widget_manager->addTextButtonWgt(WTOK_DOWN, 20, HEIGHT/2, 13, "\xA4");
     w->setPosition(WGT_DIR_FROM_RIGHT, arrows_x, NULL, WGT_DIR_UNDER_WIDGET, 0, prev_widget);
 
-    w = widget_manager->addImgWgt(WTOK_IMG0, 35, 29, 0);
+    w = widget_manager->addImgWgtBorders(WTOK_IMG0, 35, 29, 0);
     w->setPosition(WGT_DIR_FROM_LEFT, 0.1f, WGT_DIR_FROM_TOP, 0.2f);
     prev_widget = w;
-    w = widget_manager->addImgWgt(WTOK_IMG1, 35, 35, 0);
+    w = widget_manager->addImgWgtBorders(WTOK_IMG1, 35, 35, 0);
     w->setPosition(WGT_DIR_FROM_LEFT, 0.1f, NULL, WGT_DIR_UNDER_WIDGET,0, prev_widget);
     prev_widget = w;
-    w = widget_manager->addTextWgt(WTOK_AUTHOR, 60, 9, 20, "" );
+    w = widget_manager->addTextWgt(WTOK_AUTHOR, 60, 9, 20, "");
     widget_manager->setWgtResizeToText(WTOK_AUTHOR, true);
     widget_manager->hideWgtRect(WTOK_AUTHOR);
     
     // Loop through all tracks to determine the longest description
     for(unsigned int i=0; i<track_manager->getNumberOfTracks(); i++)
     {
-        widget_manager->setWgtText(WTOK_AUTHOR, track_manager->getTrack(i)->getDescription());
+        widget_manager->setWgtText(WTOK_AUTHOR, 10, track_manager->getTrack(i)->getDescription());
         w->resizeToText();
     }
     w->setPosition(WGT_DIR_FROM_LEFT, 0.1f, NULL, WGT_DIR_FROM_BOTTOM, 0.0f, prev_widget);
@@ -146,16 +151,16 @@ void TrackSel::updateScrollPosition()
             i_with_scrolling -= m_index_avail_tracks.size();
         // We can't use simply % here, since e.g. 4 % 2 = 2 (probably because of
         // the unsigned involved).
-        int indx = m_index_avail_tracks[ i_with_scrolling];
+        int indx = m_index_avail_tracks[i_with_scrolling];
         if(indx>=0)
         {
             const Track *track = track_manager->getTrack(indx);
-            widget_manager->setWgtText(WTOK_TRACK0+i, track->getName());
+            widget_manager->setWgtText(WTOK_TRACK0+i, 14, track->getName());
         }
         else
         {
             const std::vector<std::string>& g=track_manager->getAllGroups();
-            widget_manager->setWgtText(WTOK_TRACK0+i, g[-indx-1]);
+            widget_manager->setWgtText(WTOK_TRACK0+i, 14, g[-indx-1]);
         }
     }   // for i
     m_current_track = -1;  // force new display of tracks
@@ -235,7 +240,7 @@ void TrackSel::switchGroup()
 //-----------------------------------------------------------------------------
 void TrackSel::displayImages(int selected_track)
 {
-    if( m_current_track == selected_track) return;
+    if(m_current_track == selected_track) return;
     m_current_track = selected_track;
     if(selected_track<0)
     {
@@ -262,25 +267,25 @@ void TrackSel::displayImages(int selected_track)
     const Track* TRACK = track_manager->getTrack(selected_track);
     bool isAvailable = !unlock_manager->isLocked(TRACK->getIdent());
 
-    if( isAvailable )
+    if(isAvailable)
     {
 
         const std::string& description = TRACK->getDescription();
         if(description!="")
         {
-            widget_manager->setWgtText( WTOK_AUTHOR, TRACK->getDescription() );
+            widget_manager->setWgtText(WTOK_AUTHOR, 13, TRACK->getDescription());
             widget_manager->hideWgtRect(WTOK_AUTHOR);
         }
         else
         {
             std::ostringstream designedby;
             designedby<<"Designed by "<<TRACK->getDesigner();
-            widget_manager->setWgtText( WTOK_AUTHOR, designedby.str() );
+            widget_manager->setWgtText(WTOK_AUTHOR, 13, designedby.str());
         }
         const std::string& screenshot = TRACK->getScreenshotFile();
         const std::string& topview    = TRACK->getTopviewFile();
 
-        if( !screenshot.empty() && !topview.empty() )
+        if( !screenshot.empty() && !topview.empty())
         {
             widget_manager->setWgtColor( WTOK_IMG0, WGT_WHITE);
             widget_manager->showWgtRect( WTOK_IMG0 );
@@ -320,7 +325,7 @@ void TrackSel::displayImages(int selected_track)
             widget_manager->showWgtTexture( WTOK_IMG1 );
             widget_manager->hideWgtTrack( WTOK_IMG1 );
         }
-        else //if( screenshot.empty() && topview.empty() )
+        else if( screenshot.empty() && topview.empty() )
         {
             widget_manager->hideWgtRect( WTOK_IMG0 );
             widget_manager->hideWgtTexture( WTOK_IMG0 );
@@ -402,7 +407,7 @@ void TrackSel::select()
         user_config->m_last_track = TRACK->getIdent();
     bool isAvailable = !unlock_manager->isLocked(TRACK->getIdent());
 
-    if( isAvailable )
+    if(isAvailable)
     {
         race_manager->setTrack(TRACK->getIdent());
         menu_manager->pushMenu(MENUID_RACE_OPTIONS);

@@ -145,7 +145,7 @@ PlayerControls::select()
     {
         case WTOK_PLYR_NAME1:
             // Switch to typing in the player's name.
-            widget_manager->setWgtText(WTOK_PLYR_NAME1, (m_name + "<").c_str());
+            widget_manager->setWgtText(WTOK_PLYR_NAME1, 10, (m_name + "<").c_str());
         
             inputDriver->setMode(SDLDriver::LOWLEVEL);
         
@@ -167,7 +167,7 @@ PlayerControls::select()
         
             
             m_edit_action = static_cast<KartAction>(selected - WTOK_LEFT);
-            widget_manager->setWgtText(selected, _("Press key"));
+            widget_manager->setWgtText(selected, 10, _("Press key"));
             // Prefer axis (in case of gamepads that deliver two different
             // events for buttons, e.g. a digital event and an anlogue one)
             // for left/right, in all other cases prefer the button.
@@ -207,7 +207,7 @@ PlayerControls::inputKeyboard(SDLKey key, int unicode)
         if (m_name.size() >=1)
             m_name.erase(m_name.size()-1, 1);
         
-        widget_manager->setWgtText(WTOK_PLYR_NAME1, (m_name + "<").c_str());
+        widget_manager->setWgtText(WTOK_PLYR_NAME1, 10, (m_name + "<").c_str());
         break;
         break;
     default:
@@ -217,7 +217,7 @@ PlayerControls::inputKeyboard(SDLKey key, int unicode)
         // take care of upper/lower case etc.
         if (unicode && m_name.size() <= PLAYER_NAME_MAX)
             m_name += (char) unicode;
-        widget_manager->setWgtText(WTOK_PLYR_NAME1, (m_name + "<").c_str());
+        widget_manager->setWgtText(WTOK_PLYR_NAME1, 10, (m_name + "<").c_str());
         break;
     }
 
@@ -291,7 +291,7 @@ void PlayerControls::handle(GameAction ga, int value)
                     //I18N: as in 'Player 2'
                     m_name = _("Player ") + m_player_index;
                 user_config->m_player[m_player_index].setName(m_name);
-                widget_manager->setWgtText(WTOK_PLYR_NAME1, m_name.c_str());
+                widget_manager->setWgtText(WTOK_PLYR_NAME1, 10, m_name.c_str());
 
                 inputDriver->setMode(SDLDriver::MENU);
             }
@@ -304,7 +304,7 @@ void PlayerControls::handle(GameAction ga, int value)
             if (inputDriver->isInMode(SDLDriver::LOWLEVEL))
             {
                 m_name = user_config->m_player[m_player_index].getName();
-                widget_manager->setWgtText(WTOK_PLYR_NAME1, m_name.c_str());
+                widget_manager->setWgtText(WTOK_PLYR_NAME1, 10, m_name.c_str());
 
                 inputDriver->setMode(SDLDriver::MENU);
                 break;
@@ -324,6 +324,6 @@ PlayerControls::updateAllKeyLabels()
   {
     m_key_names[i] = user_config->getMappingAsString(m_player_index,
                                                      (KartAction) i);
-    widget_manager->setWgtText(WTOK_LEFT + i, m_key_names[i].c_str());
+    widget_manager->setWgtText(WTOK_LEFT + i, 10, m_key_names[i].c_str());
   }
 }

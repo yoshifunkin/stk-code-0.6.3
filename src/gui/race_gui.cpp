@@ -35,55 +35,6 @@
 #include "utils/translation.hpp"
 #include <GL/glut.h>
 
-#undef USE_WIDGET_MANAGER
-#ifdef USE_WIDGET_MANAGER
-#include "gui/widget_manager.hpp"
-#endif
-
-
-#ifdef USE_WIDGET_MANAGER
-//MAX_TOP_POS is the maximum number of racers to be shown in the bar to the
-//left where the positions are drawn.
-static const int MAX_TOP_POS = 10;
-
-static const int MAX_HUMANS = 4;
-
-enum WidgetTokens
-{
-    WTOK_FPS,
-    WTOK_EMPTY1,
-    WTOK_CLOCK,
-
-    WTOK_EMPTY2,
-
-    WTOK_FIRST_TOP_IMG,
-    WTOK_LAST_TOP_IMG = WTOK_FIRST_TOP_IMG + MAX_TOP_POS,
-
-    WTOK_FIRST_TOP_TEXT,
-    WTOK_LAST_TOP_TEXT = WTOK_FIRST_TOP_TEXT + MAX_TOP_POS,
-
-    WTOK_FIRST_MESSAGE,
-    WTOK_LAST_MESSAGE = WTOK_FIRST_MESSAGE + MAX_HUMANS,
-
-    WTOK_FIRST_POWERBAR,
-    WTOK_LAST_POWERBAR = WTOK_FIRST_POWERBAR + MAX_HUMANS,
-
-    WTOK_FIRST_POSITION,
-    WTOK_LAST_POSITION = WTOK_FIRST_POSITION + MAX_HUMANS,
-
-    WTOK_MAP,
-
-    WTOK_FIRST_LAP,
-    WTOK_LAST_LAP = WTOK_FIRST_LAP + MAX_HUMANS,
-
-    WTOK_FIRST_WHEEL,
-    WTOK_LAST_WHEEL = WTOK_FIRST_WHEEL + MAX_HUMANS,
-
-    WTOK_FIRST_SPEED,
-    WTOK_LAST_SPEED = WTOK_FIRST_SPEED + MAX_HUMANS
-};
-#endif
-
 RaceGUI::RaceGUI()
 {
 #ifdef DEBUG
@@ -115,18 +66,6 @@ RaceGUI::RaceGUI()
     m_fps_timer.update();
     m_fps_timer.setMaxDelta(1000);
 
-#ifdef USE_WIDGET_MANAGER
-    const bool HIDE_TEXT = false;
-    widget_manager->setInitialTextState(HIDE_TEXT, "", WGT_FNT_LRG,
-                                        WGT_FONT_RACE, WGT_WHITE);
-
-    widget_manager->addWgt(WTOK_FPS, 30, 10);
-    widget_manager->addWgt(WTOK_EMPTY1, 40, 10);
-    widget_manager->addWgt(WTOK_CLOCK, 30, 10);
-    widget_manager->breakLine();
-
-    widget_manager->layout(WGT_AREA_TOP);
-#endif
 }   // RaceGUI
 
 //-----------------------------------------------------------------------------

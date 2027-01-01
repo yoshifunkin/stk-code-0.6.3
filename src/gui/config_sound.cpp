@@ -37,31 +37,31 @@ enum WidgetTokens
 ConfigSound::ConfigSound()
 {
     widget_manager->switchOrder();
-    widget_manager->addTextWgt(WTOK_TITLE, 50, 7, 20, _("Sound Settings"));
+    widget_manager->addTextWgt(WTOK_TITLE, 50, 7, 18, _("Sound Settings"));
     widget_manager->hideWgtRect(WTOK_TITLE);
 
     widget_manager->setInitialActivationState(true);
-    if( user_config->doMusic() )
+    if(user_config->doMusic())
     {
-        widget_manager->addTextButtonWgt(WTOK_MUSIC, 50, 7, 20, _("Turn off music"));
+        widget_manager->addTextButtonWgt(WTOK_MUSIC, 50, 7, 15, _("Turn off music"));
     }
     else
     {
-        widget_manager->addTextButtonWgt(WTOK_MUSIC, 50, 7, 20, _("Turn on music"));
+        widget_manager->addTextButtonWgt(WTOK_MUSIC, 50, 7, 15, _("Turn on music"));
     }
 
-    if( user_config->doSFX() )
+    if(user_config->doSFX())
     {
-        widget_manager->addTextButtonWgt(WTOK_SFX, 50, 7, 20, _("Turn off sound effects"));
+        widget_manager->addTextButtonWgt(WTOK_SFX, 50, 7, 15, _("Turn off sound effects"));
     }
     else
     {
-        widget_manager->addTextButtonWgt(WTOK_SFX, 50, 7, 20, _("Turn on sound effects"));
+        widget_manager->addTextButtonWgt(WTOK_SFX, 50, 7, 15, _("Turn on sound effects"));
     }
 
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 1, 5);
 
-    widget_manager->addTextButtonWgt(WTOK_QUIT, 50, 7, 20, _("Press <ESC> to go back"));
+    widget_manager->addTextButtonWgt(WTOK_QUIT, 50, 7, 12, _("Press <ESC> to go back"));
 
     widget_manager->layout(WGT_AREA_ALL);
 }
@@ -81,13 +81,13 @@ void ConfigSound::select()
         if(user_config->doMusic())
         {
             user_config->setMusic(UserConfig::UC_DISABLE);
-            widget_manager->setWgtText(WTOK_MUSIC, _("Turn on music"));
+            widget_manager->setWgtText(WTOK_MUSIC, 15, _("Turn on music"));
             sound_manager->stopMusic();
         }
         else
         {
             user_config->setMusic(UserConfig::UC_ENABLE);
-            widget_manager->setWgtText(WTOK_MUSIC, _("Turn off music"));
+            widget_manager->setWgtText(WTOK_MUSIC, 15, _("Turn off music"));
             sound_manager->startMusic(sound_manager->getCurrentMusic());
         }
         break;
@@ -95,12 +95,12 @@ void ConfigSound::select()
         if(user_config->doSFX())
         {
             user_config->setSFX(UserConfig::UC_DISABLE);
-            widget_manager->setWgtText(WTOK_SFX, _("Turn on sound effects"));
+            widget_manager->setWgtText(WTOK_SFX, 15, _("Turn on sound effects"));
         }
         else
         {
             user_config->setSFX(UserConfig::UC_ENABLE);
-            widget_manager->setWgtText(WTOK_SFX, _("Turn off sound effects"));
+            widget_manager->setWgtText(WTOK_SFX, 15, _("Turn off sound effects"));
         }
         break;
     case WTOK_QUIT:

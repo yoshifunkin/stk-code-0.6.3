@@ -37,13 +37,13 @@ enum WidgetTokens
 NumPlayers::NumPlayers()
 {
     widget_manager->switchOrder();
-    widget_manager->addTextButtonWgt(WTOK_PLAYER_2, 35, 7, 20, _("Two Players"));
-    widget_manager->addTextButtonWgt(WTOK_PLAYER_3, 35, 7, 20, _("Three Players"));
-    widget_manager->addTextButtonWgt(WTOK_PLAYER_4, 35, 7, 20, _("Four Players"));
+    widget_manager->addTextButtonWgt(WTOK_PLAYER_2, 35, 7, 15, _("Two Players"));
+    widget_manager->addTextButtonWgt(WTOK_PLAYER_3, 35, 7, 15, _("Three Players"));
+    widget_manager->addTextButtonWgt(WTOK_PLAYER_4, 35, 7, 15, _("Four Players"));
 
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 35, 7);
 
-    widget_manager->addTextButtonWgt(WTOK_QUIT, 35, 7, 20,
+    widget_manager->addTextButtonWgt(WTOK_QUIT, 35, 7, 12,
                                    _("Press <ESC> to go back"));
 
     widget_manager->layout(WGT_AREA_ALL);
@@ -58,22 +58,21 @@ NumPlayers::~NumPlayers()
 // -----------------------------------------------------------------------------
 void NumPlayers::select()
 {
-    switch ( widget_manager->getSelectedWgt() )
+    switch(widget_manager->getSelectedWgt())
     {
-    case WTOK_PLAYER_2:
-    case WTOK_PLAYER_3:
-    case WTOK_PLAYER_4:
-        race_manager->setNumLocalPlayers(widget_manager->getSelectedWgt());
-        if(network_manager->getMode()==NetworkManager::NW_CLIENT)
-            menu_manager->pushMenu(MENUID_CHARSEL_P1);
-        else
-            menu_manager->pushMenu(MENUID_GAMEMODE);
-        break;
-    case WTOK_QUIT:
-        menu_manager->popMenu();
-        break;
-    default:
-        break;
+        case WTOK_PLAYER_2:
+        case WTOK_PLAYER_3:
+        case WTOK_PLAYER_4:
+            race_manager->setNumLocalPlayers(widget_manager->getSelectedWgt());
+            if(network_manager->getMode()==NetworkManager::NW_CLIENT)
+                menu_manager->pushMenu(MENUID_CHARSEL_P1);
+            else
+                menu_manager->pushMenu(MENUID_GAMEMODE);
+            break;
+        case WTOK_QUIT:
+            menu_manager->popMenu();
+            break;
+        default : break;
     }
 }
 

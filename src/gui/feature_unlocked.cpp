@@ -34,7 +34,7 @@ enum WidgetTokens
 FeatureUnlocked::FeatureUnlocked()
 {
     widget_manager->switchOrder();
-    widget_manager->addTextWgt(WTOK_TITLE, 60, 10, 20,
+    widget_manager->addTextWgt(WTOK_TITLE, 60, 10, 18,
                               _("New Feature Unlocked"));
     widget_manager->hideWgtRect(WTOK_TITLE);
     
@@ -42,10 +42,10 @@ FeatureUnlocked::FeatureUnlocked()
     assert(m_new_features.size()>0);
     unlock_manager->clearUnlocked();
 
-    widget_manager->addTextWgt(WTOK_DESCRIPTION, 60, 30, 20,
+    widget_manager->addTextWgt(WTOK_DESCRIPTION, 60, 30, 15,
                                m_new_features[0]->getUnlockedMessage());
 
-    widget_manager->addTextButtonWgt(WTOK_CONTINUE, 50, 7, 20,
+    widget_manager->addTextButtonWgt(WTOK_CONTINUE, 50, 7, 15,
                                     _("Continue"));
 
     widget_manager->layout(WGT_AREA_ALL);
@@ -65,7 +65,7 @@ void FeatureUnlocked::select()
     m_new_features.erase(m_new_features.begin());
     if(m_new_features.size()>0)
     {
-        widget_manager->setWgtText( WTOK_DESCRIPTION, m_new_features[0]->getUnlockedMessage() );
+        widget_manager->setWgtText(WTOK_DESCRIPTION, 15, m_new_features[0]->getUnlockedMessage());
     }
     else
     {

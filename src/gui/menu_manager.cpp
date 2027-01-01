@@ -129,10 +129,12 @@ const bool MenuManager::isMainMenuActive() const
 //-----------------------------------------------------------------------------
 void MenuManager::popMenu()
 {
+    // FIXME: In help pages, the widget sound plays 2 times at
+    // the same time, making the feeling of hearing 1 loud sound
     m_back_sound->play();
 
     m_menu_stack.pop_back();
-    if( m_current_menu ) m_current_menu->lockInput();
+    if(m_current_menu) m_current_menu->lockInput();
     m_change_menu = true;
 }   // popMenu
 

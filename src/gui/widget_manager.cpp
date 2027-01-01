@@ -39,9 +39,9 @@ const int WidgetManager::WGT_NONE = -1;
 
 WidgetManager::WidgetManager() :
 m_prev_layout_pos(WGT_AREA_NONE),
-m_x( -1 ), m_y( -1 ),
-m_selected_wgt_token( WGT_NONE ),
-m_selection_change( false )
+m_x(-1), m_y(-1),
+m_selected_wgt_token(WGT_NONE),
+m_selection_change(false)
 {
     restoreDefaultStates();
 }
@@ -57,10 +57,11 @@ Widget *WidgetManager::addWgt
 (
     const int TOKEN,
     const int MIN_WIDTH,
-    const int MIN_HEIGHT
+    const int MIN_HEIGHT,
+    const int TEXT_SIZE
 )
 {
-    if( TOKEN != WGT_NONE && findId( TOKEN ) != WGT_NONE )
+    if(TOKEN != WGT_NONE && findId(TOKEN) != WGT_NONE)
     {
         std::cerr << "WARNING: tried to create widget with token " <<
             TOKEN << " but it is already in use.\n";
@@ -132,7 +133,7 @@ bool WidgetManager::breakLine()
 {
     const int LAST_WGT = (int)m_widgets.size() - 1;
 
-    if( LAST_WGT < 0 )
+    if(LAST_WGT < 0)
     {
         std::cerr << "WARNING: tried to add a break before adding any " <<
             "widgets.\n";
@@ -140,14 +141,14 @@ bool WidgetManager::breakLine()
     }
 
     const int LAST_ELEM = (int)m_elems.size() - 1;
-    if( m_elems[LAST_ELEM].type == ET_SWITCH )
+    if(m_elems[LAST_ELEM].type == ET_SWITCH)
     {
         std::cerr << "WARNING: tried to add a break after a switch, last " <<
-            "widget had token " << m_widgets[ LAST_WGT ].token << ".\n";
+            "widget had token " << m_widgets[LAST_WGT].token << ".\n";
         return false;
     }
 
-    m_elems.push_back(WidgetElement( ET_BREAK, 0 ));
+    m_elems.push_back(WidgetElement(ET_BREAK, 0));
 
     return true;
 }
@@ -176,9 +177,9 @@ int WidgetManager::findId(const int TOKEN) const
 {
     const int NUM_WIDGETS = (int)m_widgets.size();
 
-    for( int i = 0; i < NUM_WIDGETS; ++i )
+    for(int i = 0; i < NUM_WIDGETS; ++i)
     {
-        if( TOKEN == m_widgets[i].token )
+        if(TOKEN == m_widgets[i].token)
             return i;
     }
 
@@ -191,27 +192,33 @@ void WidgetManager::update(const float DELTA)
     m_selection_change = false;
 
     //Enable 2D rendering
+    glViewport(0, 0, user_config->m_width, user_config->m_height);
     glMatrixMode(GL_PROJECTION);
     glPushMatrix();
     glLoadIdentity();
     glOrtho(0.0, user_config->m_width, 0.0, user_config->m_height, -1.0, 1.0);
     glMatrixMode(GL_MODELVIEW);
 
-    glPushAttrib(GL_LIGHTING_BIT |
-        GL_COLOR_BUFFER_BIT |
-        GL_DEPTH_BUFFER_BIT |
-        GL_STENCIL_BUFFER_BIT);
+    glPushAttrib(GL_ENABLE_BIT       |
+                 GL_LIGHTING_BIT     |
+                 GL_COLOR_BUFFER_BIT |
+                 GL_DEPTH_BUFFER_BIT |
+                 GL_STENCIL_BUFFER_BIT);
 
+    glDisable(GL_SCISSOR_TEST);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_COLOR_MATERIAL);
     glDisable(GL_LIGHTING);
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_CULL_FACE);
-    glEnable (GL_STENCIL_TEST);
+    glDisable(GL_ALPHA_TEST);
+    glEnable(GL_STENCIL_TEST);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    glStencilMask(~0u);
 
     const int NUM_WIDGETS = (int)m_widgets.size();
-    for( int i = 0; i < NUM_WIDGETS; ++i)
+    for(int i = 0; i < NUM_WIDGETS; ++i)
     {
         m_widgets[i].widget->update(DELTA);
     }
@@ -256,7 +263,7 @@ bool WidgetManager::layout()
 
     const int PREV_SELECTED_WGT_TOKEN = m_selected_wgt_token;
 
-    if(!layout( m_prev_layout_pos )) return false;
+    if(!layout(m_prev_layout_pos)) return false;
 
     if(findId(PREV_SELECTED_WGT_TOKEN) != WGT_NONE)
     {
@@ -270,7 +277,7 @@ bool WidgetManager::layout()
 bool WidgetManager::layout(const WidgetArea POSITION)
 {
     //TODO: split layout(WidgetArea) into smaller functions
-    if( POSITION == WGT_AREA_NONE )
+    if(POSITION == WGT_AREA_NONE)
     {
         std::cerr << "WARNING: called layout with WGT_AREA_NONE.\n";
         return false;
@@ -298,13 +305,13 @@ bool WidgetManager::layout(const WidgetArea POSITION)
                 w->resizeToText();
             if(w->m_width < w->m_height)
             {
-                m_widgets[i].widget->m_radius = (int)( m_widgets[i].min_radius *
-                    m_widgets[i].widget->m_width * 0.01 );
+                m_widgets[i].widget->m_radius = (int)(m_widgets[i].min_radius *
+                    m_widgets[i].widget->m_width * 0.01);
             }
             else
             {
-                m_widgets[i].widget->m_radius = (int)( m_widgets[i].min_radius *
-                    m_widgets[i].widget->m_height * 0.01 );
+                m_widgets[i].widget->m_radius = (int)(m_widgets[i].min_radius *
+                    m_widgets[i].widget->m_height * 0.01);
             }
 
             if(m_widgets[i].widget->m_radius < 1)
@@ -317,13 +324,13 @@ bool WidgetManager::layout(const WidgetArea POSITION)
     const int WGTS_WIDTH = calcWidth();
     const int WGTS_HEIGHT = calcHeight();
 
-    if( WGTS_WIDTH > SCREEN_WIDTH )
+    if(WGTS_WIDTH > SCREEN_WIDTH)
     {
         std::cerr << "WARNING: total width of the widgets is bigger than " <<
             "the screen, because the total minimum width given is bigger " <<
             "than 100%.\n";
     }
-    if( WGTS_HEIGHT > SCREEN_HEIGHT )
+    if(WGTS_HEIGHT > SCREEN_HEIGHT)
     {
         std::cerr << "WARNING: total height of the widgets is bigger " <<
             "than the screen, because the total minimum height given is " <<
@@ -335,54 +342,54 @@ bool WidgetManager::layout(const WidgetArea POSITION)
     //right quad of a cartesian plane.
     switch(POSITION)
     {
-    case WGT_AREA_NW:
-        m_x = 0;
-        m_y = SCREEN_HEIGHT;
-        break;
+        case WGT_AREA_NW:
+            m_x = 0;
+            m_y = SCREEN_HEIGHT;
+            break;
 
-    case WGT_AREA_SW:
-        m_x = 0;
-        m_y = 0;
-        break;
+        case WGT_AREA_SW:
+            m_x = 0;
+            m_y = 0;
+            break;
 
-    case WGT_AREA_NE:
-        m_x = SCREEN_WIDTH - WGTS_WIDTH;
-        m_y = SCREEN_HEIGHT;
-        break;
+        case WGT_AREA_NE:
+            m_x = SCREEN_WIDTH - WGTS_WIDTH;
+            m_y = SCREEN_HEIGHT;
+            break;
 
-    case WGT_AREA_SE:
-        m_x = SCREEN_WIDTH - WGTS_WIDTH;
-        m_y = 0;
-        break;
+        case WGT_AREA_SE:
+            m_x = SCREEN_WIDTH - WGTS_WIDTH;
+            m_y = 0;
+            break;
 
-    case WGT_AREA_LFT:
-        m_x = 0;
-        m_y = (int)(SCREEN_HEIGHT * 0.5 + WGTS_HEIGHT * 0.5f );
-        break;
+        case WGT_AREA_LFT:
+            m_x = 0;
+            m_y = (int)(SCREEN_HEIGHT * 0.5 + WGTS_HEIGHT * 0.5f);
+            break;
 
-    case WGT_AREA_RGT:
-        m_x = SCREEN_WIDTH - WGTS_WIDTH;
-        m_y = (int)(SCREEN_HEIGHT * 0.5 + WGTS_HEIGHT * 0.5f );
-        break;
+        case WGT_AREA_RGT:
+            m_x = SCREEN_WIDTH - WGTS_WIDTH;
+            m_y = (int)(SCREEN_HEIGHT * 0.5 + WGTS_HEIGHT * 0.5f);
+            break;
 
-    case WGT_AREA_TOP:
-        m_x = (int)(SCREEN_WIDTH * 0.5f - WGTS_WIDTH * 0.5f );
-        m_y = SCREEN_HEIGHT;
-        break;
+        case WGT_AREA_TOP:
+            m_x = (int)(SCREEN_WIDTH * 0.5f - WGTS_WIDTH * 0.5f);
+            m_y = SCREEN_HEIGHT;
+            break;
 
-    case WGT_AREA_BOT:
-        m_x = (int)(SCREEN_WIDTH * 0.5f - WGTS_WIDTH * 0.5f );
-        m_y = 0;
-        break;
+        case WGT_AREA_BOT:
+            m_x = (int)(SCREEN_WIDTH * 0.5f - WGTS_WIDTH * 0.5f);
+            m_y = 0;
+            break;
 
-    case WGT_AREA_ALL:
-        m_x = (int)(SCREEN_WIDTH * 0.5f - WGTS_WIDTH * 0.5f );
-        m_y = (int)(SCREEN_HEIGHT * 0.5 + WGTS_HEIGHT * 0.5f );
-        break;
+        case WGT_AREA_ALL:
+            m_x = (int)(SCREEN_WIDTH * 0.5f - WGTS_WIDTH * 0.5f);
+            m_y = (int)(SCREEN_HEIGHT * 0.5 + WGTS_HEIGHT * 0.5f);
+            break;
 
-    //This is just here to avoid a warning
-    case WGT_AREA_NONE:
-        break;
+        //This is just here to avoid a warning
+        case WGT_AREA_NONE:
+            break;
     }
 
     /* We have to give each widget it's pixel position and create their rect.
@@ -393,19 +400,19 @@ bool WidgetManager::layout(const WidgetArea POSITION)
      * line or column.
      */
 
-    int cursor_x = m_x + ( WGTS_WIDTH - calcLineWidth( 0 )) / 2;
+    int cursor_x = m_x + (WGTS_WIDTH - calcLineWidth(0)) / 2;
     int cursor_y = m_y;
     int line_pos = 0;
     WidgetID* curr_wgt = 0;
 
     const int NUM_ELEMS = (int)m_elems.size();
 
-    for( int i = 0; i < NUM_ELEMS; ++i )
+    for(int i = 0; i < NUM_ELEMS; ++i)
     {
-        switch( m_elems[ i ].type )
+        switch(m_elems[i].type)
         {
         case ET_WGT:
-            curr_wgt = &m_widgets[ m_elems[ i ].pos ];
+            curr_wgt = &m_widgets[m_elems[i].pos];
             if(curr_wgt->widget->hasFixedPosition())
             {
                 curr_wgt->widget->layout();
@@ -416,34 +423,34 @@ bool WidgetManager::layout(const WidgetArea POSITION)
             //We have to give createRect() the bottom left corner
             curr_wgt->widget->m_y = cursor_y - curr_wgt->widget->m_height;
 
-            if( !(curr_wgt->widget->createRect()) ) return false;
+            if(!(curr_wgt->widget->createRect())) return false;
 
             cursor_x += curr_wgt->widget->m_width;
             break;
 
         case ET_BREAK:
-            cursor_x = m_x + ( WGTS_WIDTH - calcLineWidth( i + 1 )) / 2;
-            cursor_y -= calcLineHeight( line_pos );
+            cursor_x = m_x + (WGTS_WIDTH - calcLineWidth(i + 1)) / 2;
+            cursor_y -= calcLineHeight(line_pos);
             line_pos = i + 1;
             break;
 
         case ET_SWITCH:
             ++i;
 
-            if( !layoutColumn( cursor_x, cursor_y, i )) return false;
+            if(!layoutColumn(cursor_x, cursor_y, i)) return false;
 
             break;
         }
     }
 
     //Select the first active widget by default
-    setSelectedWgtToken( WGT_NONE );
+    setSelectedWgtToken(WGT_NONE);
 
-    for( int i = 0; i < NUM_WIDGETS; ++i )
+    for(int i = 0; i < NUM_WIDGETS; ++i)
     {
-        if( m_widgets[i].active )
+        if(m_widgets[i].active)
         {
-            setSelectedWgtToken( m_widgets[i].token );
+            setSelectedWgtToken(m_widgets[i].token);
             break;
         }
     }
@@ -452,7 +459,7 @@ bool WidgetManager::layout(const WidgetArea POSITION)
 }
 
 //-----------------------------------------------------------------------------
-bool WidgetManager::layoutLine( int& x, int& y, int& pos )
+bool WidgetManager::layoutLine(int& x, int& y, int& pos)
 {
     int cursor_x = x;
     int cursor_y = y;
@@ -461,12 +468,12 @@ bool WidgetManager::layoutLine( int& x, int& y, int& pos )
     const int NUM_ELEMS = (int)m_elems.size();
     int i;
 
-    for( i = pos; i < NUM_ELEMS; ++i )
+    for(i = pos; i < NUM_ELEMS; ++i)
     {
-        switch( m_elems[ i ].type )
+        switch(m_elems[i].type)
         {
         case ET_WGT:
-            curr_wgt = &m_widgets[ m_elems[ i ].pos ];
+            curr_wgt = &m_widgets[m_elems[i].pos];
             if(curr_wgt->widget->hasFixedPosition()) break;
 
             curr_wgt->widget->m_x = cursor_x;
@@ -474,20 +481,20 @@ bool WidgetManager::layoutLine( int& x, int& y, int& pos )
             //We have to give createRect() the bottom left corner
             curr_wgt->widget->m_y = cursor_y - curr_wgt->widget->m_height;
 
-            if( !(curr_wgt->widget->createRect()) ) return false;
+            if(!(curr_wgt->widget->createRect())) return false;
 
             cursor_x += curr_wgt->widget->m_width;
             break;
 
         case ET_BREAK:
-            x += ( calcLineWidth( pos ) - calcColumnWidth( i + 1 )) / 2;
-            y = cursor_y - calcLineHeight( pos );
+            x += (calcLineWidth(pos) - calcColumnWidth(i + 1)) / 2;
+            y = cursor_y - calcLineHeight(pos);
             pos = i;
             return true;
 
         case ET_SWITCH:
             ++i;
-            layoutColumn( cursor_x, cursor_y, i );
+            layoutColumn(cursor_x, cursor_y, i);
             break;
         }
     }
@@ -507,12 +514,12 @@ bool WidgetManager::layoutColumn(int& x, int& y, int& pos)
     const int NUM_ELEMS = (int)m_elems.size();
     int i;
 
-    for( i = pos; i < NUM_ELEMS; ++i )
+    for(i = pos; i < NUM_ELEMS; ++i)
     {
-        switch( m_elems[i].type )
+        switch(m_elems[i].type)
         {
         case ET_WGT:
-            curr_wgt = &m_widgets[ m_elems[ i ].pos ];
+            curr_wgt = &m_widgets[m_elems[i].pos];
             if(curr_wgt->widget->hasFixedPosition()) break;
 
             curr_wgt->widget->m_x = x +
@@ -544,14 +551,14 @@ bool WidgetManager::layoutColumn(int& x, int& y, int& pos)
             break;
 
         case ET_BREAK:
-            x += calcColumnWidth( pos );
+            x += calcColumnWidth(pos);
             pos = i;
             return true;
 
         case ET_SWITCH:
             ++i;
             cursor_x = x + (COLUMN_WIDTH - calcLineWidth(i))/2;
-            layoutLine( cursor_x, cursor_y, i );
+            layoutLine(cursor_x, cursor_y, i);
             break;
         }
     }
@@ -566,18 +573,18 @@ bool WidgetManager::layoutColumn(int& x, int& y, int& pos)
  *  the first element of the line as the argument, and will set pos
  *  to the last element of the line, usually a break.
  */
-int WidgetManager::getLineWidth( int& pos )
+int WidgetManager::getLineWidth(int& pos)
 {
     const int NUM_ELEMS = (int)m_elems.size();
     int width = 0;
 
-    for( ; pos < NUM_ELEMS; ++pos )
+    for(; pos < NUM_ELEMS; ++pos)
     {
-        switch( m_elems[ pos ].type)
+        switch(m_elems[pos].type)
         {
         case ET_WGT:
-            if(!m_widgets[ m_elems[ pos ].pos ].widget->hasFixedPosition())
-                width += m_widgets[ m_elems[ pos ].pos ].widget->m_width;
+            if(!m_widgets[m_elems[pos].pos].widget->hasFixedPosition())
+                width += m_widgets[m_elems[pos].pos].widget->m_width;
             break;
 
         case ET_BREAK:
@@ -585,7 +592,7 @@ int WidgetManager::getLineWidth( int& pos )
 
         case ET_SWITCH:
             ++pos;
-            width += getColumnWidth( pos );
+            width += getColumnWidth(pos);
             break;
         }
     }
@@ -598,21 +605,21 @@ int WidgetManager::getLineWidth( int& pos )
  *  the first element of the line as the argument, and will set pos
  *  to the last element of the line, usually a break.
  */
-int WidgetManager::getLineHeight( int& pos )
+int WidgetManager::getLineHeight(int& pos)
 {
     const int NUM_ELEMS = (int)m_elems.size();
     int height = 0;
     int column_height;
 
-    for( ; pos < NUM_ELEMS; ++pos )
+    for(; pos < NUM_ELEMS; ++pos)
     {
-        switch( m_elems[ pos ].type)
+        switch(m_elems[pos].type)
         {
         case ET_WGT:
-            if( m_widgets[ m_elems[ pos ].pos ].widget->hasFixedPosition()) break;
-            if( m_widgets[ m_elems[ pos ].pos ].widget->m_height > height )
+            if(m_widgets[m_elems[pos].pos].widget->hasFixedPosition()) break;
+            if(m_widgets[m_elems[pos].pos].widget->m_height > height)
             {
-                height = m_widgets[ m_elems[ pos ].pos ].widget->m_height;
+                height = m_widgets[m_elems[pos].pos].widget->m_height;
             }
             break;
 
@@ -621,8 +628,8 @@ int WidgetManager::getLineHeight( int& pos )
 
         case ET_SWITCH:
             ++pos;
-            column_height = getColumnHeight( pos );
-            if( column_height > height ) height = column_height;
+            column_height = getColumnHeight(pos);
+            if(column_height > height) height = column_height;
             break;
         }
     }
@@ -635,21 +642,21 @@ int WidgetManager::getLineHeight( int& pos )
  *  the first element of the column as the argument, and will set pos
  *  to the last element of the column, usually a break.
  */
-int WidgetManager::getColumnWidth( int& pos )
+int WidgetManager::getColumnWidth(int& pos)
 {
     const int NUM_ELEMS = (int)m_elems.size();
     int width = 0;
     int line_width;
 
-    for( ; pos < NUM_ELEMS; ++pos )
+    for(; pos < NUM_ELEMS; ++pos)
     {
-        switch( m_elems[ pos ].type )
+        switch(m_elems[pos].type)
         {
             case ET_WGT:
-                if(m_widgets[ m_elems[ pos ].pos ].widget->hasFixedPosition()) break;
-                if( m_widgets[ m_elems[ pos ].pos ].widget->m_width > width )
+                if(m_widgets[m_elems[pos].pos].widget->hasFixedPosition()) break;
+                if(m_widgets[m_elems[pos].pos].widget->m_width > width)
                 {
-                    width = m_widgets[ m_elems[ pos ].pos ].widget->m_width;
+                    width = m_widgets[m_elems[pos].pos].widget->m_width;
                 }
                 break;
 
@@ -658,8 +665,8 @@ int WidgetManager::getColumnWidth( int& pos )
 
             case ET_SWITCH:
                 ++pos;
-                line_width = getLineWidth( pos );
-                if( line_width > width ) width = line_width;
+                line_width = getLineWidth(pos);
+                if(line_width > width) width = line_width;
                 break;
 
         }
@@ -673,18 +680,18 @@ int WidgetManager::getColumnWidth( int& pos )
  *  the first element of the column as the argument, and will set pos
  *  to the last element of the column, usually a break.
  */
-int WidgetManager::getColumnHeight( int& pos )
+int WidgetManager::getColumnHeight(int& pos)
 {
     const int NUM_ELEMS = (int)m_elems.size();
     int height = 0;
 
-    for( ; pos < NUM_ELEMS; ++pos )
+    for(; pos < NUM_ELEMS; ++pos)
     {
-        switch( m_elems[ pos ].type)
+        switch(m_elems[pos].type)
         {
         case ET_WGT:
-            if(m_widgets[ m_elems[ pos ].pos ].widget->hasFixedPosition()) break;
-            height += m_widgets[ m_elems[ pos ].pos ].widget->m_height;
+            if(m_widgets[m_elems[pos].pos].widget->hasFixedPosition()) break;
+            height += m_widgets[m_elems[pos].pos].widget->m_height;
             break;
 
         case ET_BREAK:
@@ -692,7 +699,7 @@ int WidgetManager::getColumnHeight( int& pos )
 
         case ET_SWITCH:
             ++pos;
-            height += getLineHeight( pos );
+            height += getLineHeight(pos);
             break;
         }
     }
@@ -704,18 +711,18 @@ int WidgetManager::getColumnHeight( int& pos )
  *  rectangle that contains the widgets in the given line. It expects
  *  the first element of the line as the argument.
  */
-int WidgetManager::calcLineWidth( const int POS )
+int WidgetManager::calcLineWidth(const int POS)
 {
     const int NUM_ELEMS = (int)m_elems.size();
     int width = 0;
 
-    for( int i = POS; i < NUM_ELEMS; ++i )
+    for(int i = POS; i < NUM_ELEMS; ++i)
     {
-        switch( m_elems[i].type)
+        switch(m_elems[i].type)
         {
         case ET_WGT:
-            if(m_widgets[ m_elems[ i ].pos ].widget->hasFixedPosition()) break;
-            width += m_widgets[ m_elems[ i ].pos ].widget->m_width;
+            if(m_widgets[m_elems[i].pos].widget->hasFixedPosition()) break;
+            width += m_widgets[m_elems[i].pos].widget->m_width;
             break;
 
         case ET_BREAK:
@@ -723,7 +730,7 @@ int WidgetManager::calcLineWidth( const int POS )
 
         case ET_SWITCH:
             ++i;
-            width += getColumnWidth( i );
+            width += getColumnWidth(i);
             break;
         }
     }
@@ -735,21 +742,21 @@ int WidgetManager::calcLineWidth( const int POS )
  *  rectangle that contains the widgets in the given line. It expects
  *  the first element of the line as the argument.
  */
-int WidgetManager::calcLineHeight( const int POS )
+int WidgetManager::calcLineHeight(const int POS)
 {
     const int NUM_ELEMS = (int)m_elems.size();
     int height = 0;
     int column_height;
 
-    for( int i = POS; i < NUM_ELEMS; ++i )
+    for(int i = POS; i < NUM_ELEMS; ++i)
     {
-        switch( m_elems[i].type)
+        switch(m_elems[i].type)
         {
         case ET_WGT:
-            if( m_widgets[ m_elems[ i ].pos ].widget->hasFixedPosition()) break;
-            if( m_widgets[ m_elems[ i ].pos ].widget->m_height > height )
+            if(m_widgets[m_elems[i].pos].widget->hasFixedPosition()) break;
+            if(m_widgets[m_elems[i].pos].widget->m_height > height)
             {
-                height = m_widgets[ m_elems[ i ].pos ].widget->m_height;
+                height = m_widgets[m_elems[i].pos].widget->m_height;
             }
             break;
 
@@ -758,8 +765,8 @@ int WidgetManager::calcLineHeight( const int POS )
 
         case ET_SWITCH:
             ++i;
-            column_height = getColumnHeight( i );
-            if( column_height > height ) height = column_height;
+            column_height = getColumnHeight(i);
+            if(column_height > height) height = column_height;
             break;
         }
     }
@@ -771,21 +778,21 @@ int WidgetManager::calcLineHeight( const int POS )
  *  rectangle that contains the widgets in the given column. It expects
  *  the first element of the column as the argument.
  */
-int WidgetManager::calcColumnWidth( const int POS )
+int WidgetManager::calcColumnWidth(const int POS)
 {
     const int NUM_ELEMS = (int)m_elems.size();
     int width = 0;
     int line_width;
 
-    for( int i = POS; i < NUM_ELEMS; ++i )
+    for(int i = POS; i < NUM_ELEMS; ++i)
     {
-        switch( m_elems[ i ].type )
+        switch(m_elems[i].type)
         {
             case ET_WGT:
-                if( m_widgets[ m_elems[ i ].pos ].widget->hasFixedPosition()) break;
-                if( m_widgets[ m_elems[ i ].pos ].widget->m_width > width )
+                if(m_widgets[m_elems[i].pos].widget->hasFixedPosition()) break;
+                if(m_widgets[m_elems[i].pos].widget->m_width > width)
                 {
-                    width = m_widgets[ m_elems[ i ].pos ].widget->m_width;
+                    width = m_widgets[m_elems[i].pos].widget->m_width;
                 }
                 break;
 
@@ -794,8 +801,8 @@ int WidgetManager::calcColumnWidth( const int POS )
 
             case ET_SWITCH:
                 ++i;
-                line_width = getLineWidth( i );
-                if( line_width > width ) width = line_width;
+                line_width = getLineWidth(i);
+                if(line_width > width) width = line_width;
                 break;
 
         }
@@ -808,18 +815,18 @@ int WidgetManager::calcColumnWidth( const int POS )
  *  rectangle that contains the widgets in the given column. It expects
  *  the first element of the column as the argument.
  */
-int WidgetManager::calcColumnHeight( const int POS )
+int WidgetManager::calcColumnHeight(const int POS)
 {
     const int NUM_ELEMS = (int)m_elems.size();
     int height = 0;
 
-    for( int i = POS; i < NUM_ELEMS; ++i )
+    for(int i = POS; i < NUM_ELEMS; ++i)
     {
-        switch( m_elems[i].type)
+        switch(m_elems[i].type)
         {
         case ET_WGT:
-            if(m_widgets[ m_elems[ i ].pos ].widget->hasFixedPosition()) break;
-            height += m_widgets[ m_elems[ i ].pos ].widget->m_height;
+            if(m_widgets[m_elems[i].pos].widget->hasFixedPosition()) break;
+            height += m_widgets[m_elems[i].pos].widget->m_height;
             break;
 
         case ET_BREAK:
@@ -827,7 +834,7 @@ int WidgetManager::calcColumnHeight( const int POS )
 
         case ET_SWITCH:
             ++i;
-            height += getLineHeight( i );
+            height += getLineHeight(i);
             break;
         }
     }
@@ -836,19 +843,19 @@ int WidgetManager::calcColumnHeight( const int POS )
 }
 
 //-----------------------------------------------------------------------------
-int WidgetManager::calcLineX( const int POS )
+int WidgetManager::calcLineX(const int POS)
 {
     int width = 0;
     WidgetID* curr_wgt = 0;
 
     const int NUM_ELEMS = (int)m_elems.size();
 
-    for( int i = POS; i < NUM_ELEMS; ++i )
+    for(int i = POS; i < NUM_ELEMS; ++i)
     {
-        switch( m_elems[ i ].type )
+        switch(m_elems[i].type)
         {
         case ET_WGT:
-            curr_wgt = &m_widgets[ m_elems[ i ].pos ];
+            curr_wgt = &m_widgets[m_elems[i].pos];
             if(curr_wgt->widget->hasFixedPosition()) break;
 
             width += curr_wgt->widget->m_width;
@@ -866,15 +873,15 @@ int WidgetManager::calcLineX( const int POS )
 }
 
 //-----------------------------------------------------------------------------
-int WidgetManager::calcColumnX( const int POS )
+int WidgetManager::calcColumnX(const int POS)
 {
-    if( POS >= (int)m_elems.size() ) return 0;
+    if(POS >= (int)m_elems.size()) return 0;
 
-    WidgetID* curr_wgt = &m_widgets[ m_elems[ POS ].pos ];
+    WidgetID* curr_wgt = &m_widgets[m_elems[POS].pos];
 
-    if( m_elems[ POS ].type == ET_WGT )
+    if(m_elems[POS].type == ET_WGT)
     {
-        return ( calcColumnWidth( POS ) - curr_wgt->widget->m_width ) / 2;
+        return (calcColumnWidth(POS) - curr_wgt->widget->m_width) / 2;
     }
 
     return 0;
@@ -906,7 +913,7 @@ int WidgetManager::calcHeight()
     const int NUM_ELEMS = (int)m_elems.size();
     int height = 0;
 
-    for(int i=0; i<NUM_ELEMS; ++i )
+    for(int i=0; i<NUM_ELEMS; ++i)
     {
         height += getLineHeight(i);
     }
@@ -918,9 +925,9 @@ int WidgetManager::calcHeight()
 void WidgetManager::setSelectedWgt(const int TOKEN)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE )
+    if(ID != WGT_NONE)
     {
-        setSelectedWgtToken( TOKEN );
+        setSelectedWgtToken(TOKEN);
     }
 
     else std::cerr << "WARNING: tried to select unnamed widget with " <<
@@ -941,9 +948,8 @@ Widget *WidgetManager::addTextWgt
     if(!w) return false;
 
     showWgtRect(TOKEN);
-    setWgtTextSize(TOKEN, TEXT_SIZE);
     showWgtText(TOKEN);
-    setWgtText(TOKEN, TEXT);
+    setWgtText(TOKEN, TEXT_SIZE, TEXT);
     setWgtRoundCorners(TOKEN, WGT_AREA_ALL);
     setWgtCornerRadius(TOKEN, 20);
 
@@ -960,15 +966,15 @@ Widget *WidgetManager::addTextButtonWgt
     const std::string TEXT
 )
 {
-    Widget *w=addWgt( TOKEN, MIN_WIDTH, MIN_HEIGHT );
-    if( !w) return false;
+    Widget *w=addWgt(TOKEN, MIN_WIDTH, MIN_HEIGHT, TEXT_SIZE);
+    if(!w) return false;
 
-    showWgtRect( TOKEN );
-    setWgtRoundCorners( TOKEN, WGT_AREA_ALL );
-    setWgtCornerRadius( TOKEN, 20 );
-    showWgtText( TOKEN );
-    setWgtText( TOKEN, TEXT );
-    activateWgt( TOKEN );
+    showWgtRect(TOKEN);
+    setWgtRoundCorners(TOKEN, WGT_AREA_ALL);
+    setWgtCornerRadius(TOKEN, 20);
+    showWgtText(TOKEN);
+    setWgtText(TOKEN, TEXT_SIZE, TEXT);
+    activateWgt(TOKEN);
 
     return w;
 }   // addTextButtonWgt
@@ -982,16 +988,13 @@ Widget *WidgetManager::addImgWgt
     const int IMG
 )
 {
-    Widget *w=addWgt( TOKEN, MIN_WIDTH, MIN_HEIGHT );
-    if( !w) return false;
+    Widget *w=addWgt(TOKEN, MIN_WIDTH, MIN_HEIGHT);
+    if(!w) return false;
 
-    setWgtColor( TOKEN, WGT_WHITE );
-    showWgtRect( TOKEN );
-    setWgtBorderPercentage( TOKEN, 5 );
-    setWgtBorderColor( TOKEN, WGT_BLACK );
-    showWgtBorder( TOKEN );
-    setWgtTexture( TOKEN, IMG );
-    showWgtTexture( TOKEN );
+    setWgtColor(TOKEN, WGT_WHITE);
+    showWgtRect(TOKEN);
+    setWgtTexture(TOKEN, IMG);
+    showWgtTexture(TOKEN);
 
     return w;
 }
@@ -1005,16 +1008,104 @@ Widget *WidgetManager::addImgWgt
     const char* FILENAME
 )
 {
-    Widget *w=addWgt( TOKEN, MIN_WIDTH, MIN_HEIGHT );
-    if( !w) return false;
+    Widget *w=addWgt(TOKEN, MIN_WIDTH, MIN_HEIGHT);
+    if(!w) return false;
 
-    setWgtColor( TOKEN, WGT_WHITE );
-    showWgtRect( TOKEN );
-    setWgtBorderPercentage( TOKEN, 5 );
-    setWgtBorderColor( TOKEN, WGT_BLACK );
-    showWgtBorder( TOKEN );
-    setWgtTexture( TOKEN, FILENAME );
-    showWgtTexture( TOKEN );
+    setWgtColor(TOKEN, WGT_WHITE);
+    showWgtRect(TOKEN);
+    setWgtTexture(TOKEN, FILENAME);
+    showWgtTexture(TOKEN);
+
+    return w;
+}
+
+//-----------------------------------------------------------------------------
+Widget *WidgetManager::addImgWgtBorders
+(
+    const int TOKEN,
+    const int MIN_WIDTH,
+    const int MIN_HEIGHT,
+    const int IMG
+)
+{
+    Widget *w=addWgt(TOKEN, MIN_WIDTH, MIN_HEIGHT);
+    if(!w) return false;
+
+    setWgtColor(TOKEN, WGT_WHITE);
+    showWgtRect(TOKEN);
+    setWgtBorderPercentage(TOKEN, 5);
+    setWgtBorderColor(TOKEN, WGT_BLACK);
+    showWgtBorder(TOKEN);
+    setWgtTexture(TOKEN, IMG);
+    showWgtTexture(TOKEN);
+
+    return w;
+}
+
+//-----------------------------------------------------------------------------
+Widget *WidgetManager::addImgWgtBorders
+(
+    const int TOKEN,
+    const int MIN_WIDTH,
+    const int MIN_HEIGHT,
+    const char* FILENAME
+)
+{
+    Widget *w=addWgt(TOKEN, MIN_WIDTH, MIN_HEIGHT);
+    if(!w) return false;
+
+    setWgtColor(TOKEN, WGT_WHITE);
+    showWgtRect(TOKEN);
+    setWgtBorderPercentage(TOKEN, 5);
+    setWgtBorderColor(TOKEN, WGT_BLACK);
+    showWgtBorder(TOKEN);
+    setWgtTexture(TOKEN, FILENAME);
+    showWgtTexture(TOKEN);
+
+    return w;
+}
+
+
+//-----------------------------------------------------------------------------
+Widget *WidgetManager::addImgWgtCorners
+(
+    const int TOKEN,
+    const int MIN_WIDTH,
+    const int MIN_HEIGHT,
+    const int IMG
+)
+{
+    Widget *w=addWgt(TOKEN, MIN_WIDTH, MIN_HEIGHT);
+    if(!w) return false;
+
+    setWgtColor(TOKEN, WGT_WHITE);
+    showWgtRect(TOKEN);
+    setWgtRoundCorners(TOKEN, WGT_AREA_ALL);
+    setWgtCornerRadius(TOKEN, 20);
+    setWgtTexture(TOKEN, IMG);
+    showWgtTexture(TOKEN);
+
+    return w;
+}
+
+//-----------------------------------------------------------------------------
+Widget *WidgetManager::addImgWgtCorners
+(
+    const int TOKEN,
+    const int MIN_WIDTH,
+    const int MIN_HEIGHT,
+    const char* FILENAME
+)
+{
+    Widget *w=addWgt(TOKEN, MIN_WIDTH, MIN_HEIGHT);
+    if(!w) return false;
+
+    setWgtColor(TOKEN, WGT_WHITE);
+    showWgtRect(TOKEN);
+    setWgtRoundCorners(TOKEN, WGT_AREA_ALL);
+    setWgtCornerRadius(TOKEN, 20);
+    setWgtTexture(TOKEN, FILENAME);
+    showWgtTexture(TOKEN);
 
     return w;
 }
@@ -1028,16 +1119,16 @@ Widget *WidgetManager::addImgButtonWgt
     const int IMG
 )
 {
-    Widget *w=addWgt( TOKEN, MIN_WIDTH, MIN_HEIGHT );
-    if( !w) return false;
+    Widget *w=addWgt(TOKEN, MIN_WIDTH, MIN_HEIGHT);
+    if(!w) return false;
 
-    setWgtColor( TOKEN, WGT_GRAY );
-    showWgtRect( TOKEN );
-    setWgtRoundCorners( TOKEN, WGT_AREA_ALL );
-    setWgtCornerRadius( TOKEN, 20 );
-    setWgtTexture( TOKEN, IMG );
-    showWgtTexture( TOKEN );
-    activateWgt( TOKEN );
+    setWgtColor(TOKEN, WGT_GRAY);
+    showWgtRect(TOKEN);
+    setWgtRoundCorners(TOKEN, WGT_AREA_ALL);
+    setWgtCornerRadius(TOKEN, 20);
+    setWgtTexture(TOKEN, IMG);
+    showWgtTexture(TOKEN);
+    activateWgt(TOKEN);
 
     return w;
 }
@@ -1051,22 +1142,22 @@ Widget *WidgetManager::addImgButtonWgt
     const std::string& FILENAME
 )
 {
-    Widget *w=addWgt( TOKEN, MIN_WIDTH, MIN_HEIGHT );
-    if( !w) return false;
+    Widget *w=addWgt(TOKEN, MIN_WIDTH, MIN_HEIGHT);
+    if(!w) return false;
 
-    setWgtColor( TOKEN, WGT_GRAY );
-    showWgtRect( TOKEN );
-    setWgtRoundCorners( TOKEN, WGT_AREA_ALL );
-    setWgtCornerRadius( TOKEN, 20 );
-    setWgtTexture( TOKEN, FILENAME );
-    showWgtTexture( TOKEN );
-    activateWgt( TOKEN );
+    setWgtColor(TOKEN, WGT_GRAY);
+    showWgtRect(TOKEN);
+    setWgtRoundCorners(TOKEN, WGT_AREA_ALL);
+    setWgtCornerRadius(TOKEN, 20);
+    setWgtTexture(TOKEN, FILENAME);
+    showWgtTexture(TOKEN);
+    activateWgt(TOKEN);
 
     return w;
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::setInitialActivationState( const bool ACTIVE)
+void WidgetManager::setInitialActivationState(const bool ACTIVE)
 {
     m_default_active = ACTIVE;
 }
@@ -1115,7 +1206,7 @@ void WidgetManager::setInitialTextState
 (
     const bool SHOW,
     const std::string TEXT,
-    const WidgetFontSize SIZE,
+    const int TEXT_SIZE,
     const WidgetFont FONT,
     const GLfloat* const COLOR,
     const bool RESIZE
@@ -1123,7 +1214,7 @@ void WidgetManager::setInitialTextState
 {
     m_default_show_text = SHOW;
     m_default_text = TEXT;
-    m_default_text_size = SIZE;
+    m_default_text_size = TEXT_SIZE;
     m_default_font = FONT;
     m_default_text_color = COLOR;
     m_default_resize_to_text = RESIZE;
@@ -1186,7 +1277,7 @@ void WidgetManager::restoreDefaultStates()
     m_default_texture = 0;
     m_default_show_text = false;
     m_default_text = "";
-    m_default_text_size = WGT_FNT_MED;
+    m_default_text_size = 12;
     m_default_font = WGT_FONT_GUI;
     m_default_text_color = WGT_WHITE;
     m_default_resize_to_text = true;
@@ -1206,7 +1297,7 @@ void WidgetManager::restoreDefaultStates()
 void WidgetManager::activateWgt(const int TOKEN)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].active = true;
+    if(ID != WGT_NONE) m_widgets[ID].active = true;
     else
     {
         std::cerr << "WARNING: tried to activate unnamed widget with token "
@@ -1218,13 +1309,13 @@ void WidgetManager::activateWgt(const int TOKEN)
 void WidgetManager::deactivateWgt(const int TOKEN)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].active = false;
+    if(ID != WGT_NONE) m_widgets[ID].active = false;
 }
 //-----------------------------------------------------------------------------
 void WidgetManager::setWgtColor(const int TOKEN, const GLfloat *COLOR)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_rect_color = COLOR;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_rect_color = COLOR;
     else
     {
         std::cerr << "WARNING: tried to change the rect color of an " <<
@@ -1236,7 +1327,7 @@ void WidgetManager::setWgtColor(const int TOKEN, const GLfloat *COLOR)
 void WidgetManager::setWgtRoundCorners(const int TOKEN, const WidgetArea CORNERS)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_round_corners = CORNERS;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_round_corners = CORNERS;
     else
     {
         std::cerr << "WARNING: tried to change the round corners of an " <<
@@ -1247,14 +1338,14 @@ void WidgetManager::setWgtRoundCorners(const int TOKEN, const WidgetArea CORNERS
 //-----------------------------------------------------------------------------
 void WidgetManager::setWgtCornerRadius(const int TOKEN, const int RADIUS)
 {
-    if( RADIUS > 50 )
+    if(RADIUS > 50)
     {
         std::cerr << "WARNING: tried to set the corner's radius " <<
             "percentage of a widget with token " << TOKEN << " to " <<
             "something bigger than 50% \n";
         return;
     }
-    else if( RADIUS < 1 )
+    else if(RADIUS < 1)
     {
         std::cerr << "WARNING: tried to set the corner's radius " <<
             "percentage of a widget with token " << TOKEN << " to " <<
@@ -1263,7 +1354,7 @@ void WidgetManager::setWgtCornerRadius(const int TOKEN, const int RADIUS)
     }
 
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].min_radius = RADIUS;
+    if(ID != WGT_NONE) m_widgets[ID].min_radius = RADIUS;
     else
     {
         std::cerr << "WARNING: tried to change the corner radius of an " <<
@@ -1275,7 +1366,7 @@ void WidgetManager::setWgtCornerRadius(const int TOKEN, const int RADIUS)
 void WidgetManager::showWgtRect(const int TOKEN)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_enable_rect = true;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_enable_rect = true;
     else
     {
         std::cerr << "WARNING: tried to show the rect of an unnamed widget "
@@ -1287,7 +1378,7 @@ void WidgetManager::showWgtRect(const int TOKEN)
 void WidgetManager::hideWgtRect(const int TOKEN)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_enable_rect = false;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_enable_rect = false;
     else
     {
         std::cerr << "WARNING: tried to hide the rect of an unnamed widget "
@@ -1299,7 +1390,7 @@ void WidgetManager::hideWgtRect(const int TOKEN)
 void WidgetManager::setWgtBorderColor(const int TOKEN, const GLfloat* const COLOR)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_border_color = COLOR;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_border_color = COLOR;
     else
     {
         std::cerr << "WARNING: tried to change the border color of an " <<
@@ -1310,14 +1401,14 @@ void WidgetManager::setWgtBorderColor(const int TOKEN, const GLfloat* const COLO
 //-----------------------------------------------------------------------------
 void WidgetManager::setWgtBorderPercentage(const int TOKEN, const int PERCENTAGE)
 {
-    if( PERCENTAGE > 100 )
+    if(PERCENTAGE > 100)
     {
         std::cerr << "WARNING: tried to set the border's percentage of " <<
             "widget with token " << TOKEN << " to something bigger than " <<
             "100% \n";
         return;
     }
-    else if( PERCENTAGE < 1 )
+    else if(PERCENTAGE < 1)
     {
         std::cerr << "WARNING: tried to set the border's percentage of " <<
             "widget with token " << TOKEN << " to something smaller than " <<
@@ -1326,7 +1417,7 @@ void WidgetManager::setWgtBorderPercentage(const int TOKEN, const int PERCENTAGE
     }
 
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_border_percentage = PERCENTAGE * 0.01f;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_border_percentage = PERCENTAGE * 0.01f;
     else
     {
         std::cerr << "WARNING: tried to change the rect color of an " <<
@@ -1338,7 +1429,7 @@ void WidgetManager::setWgtBorderPercentage(const int TOKEN, const int PERCENTAGE
 void WidgetManager::showWgtBorder(const int TOKEN)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_enable_border = true;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_enable_border = true;
     else
     {
         std::cerr << "WARNING: tried to show the border of an unnamed widget "
@@ -1350,7 +1441,7 @@ void WidgetManager::showWgtBorder(const int TOKEN)
 void WidgetManager::hideWgtBorder(const int TOKEN)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_enable_border = false;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_enable_border = false;
     else
     {
         std::cerr << "WARNING: tried to hide the border of an unnamed widget "
@@ -1363,7 +1454,7 @@ void WidgetManager::hideWgtBorder(const int TOKEN)
 void WidgetManager::setWgtTexture(const int TOKEN, const int TEXTURE)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_texture = TEXTURE;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_texture = TEXTURE;
     else
     {
         std::cerr << "WARNING: tried to set the texture of an unnamed " <<
@@ -1376,7 +1467,7 @@ void WidgetManager::setWgtTexture(const int TOKEN, const std::string& FILENAME,
                                   const bool is_full_path)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->setTexture( FILENAME, is_full_path );
+    if(ID != WGT_NONE) m_widgets[ID].widget->setTexture(FILENAME, is_full_path);
     else
     {
         std::cerr << "WARNING: tried to set the texture of an unnamed " <<
@@ -1388,7 +1479,7 @@ void WidgetManager::setWgtTexture(const int TOKEN, const std::string& FILENAME,
 void WidgetManager::showWgtTexture(const int TOKEN)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_enable_texture = true;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_enable_texture = true;
     else
     {
         std::cerr << "WARNING: tried to show the texture of an unnamed " <<
@@ -1400,7 +1491,7 @@ void WidgetManager::showWgtTexture(const int TOKEN)
 void WidgetManager::hideWgtTexture(const int TOKEN)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_enable_texture = false;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_enable_texture = false;
     else
     {
         std::cerr << "WARNING: tried to hide the texture of an unnamed " <<
@@ -1409,12 +1500,13 @@ void WidgetManager::hideWgtTexture(const int TOKEN)
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::setWgtText( const int TOKEN, const char* TEXT )
+void WidgetManager::setWgtText(const int TOKEN, const int SIZE, const char* TEXT)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE )
+    if(ID != WGT_NONE)
     {
         m_widgets[ID].widget->m_text = TEXT;
+        m_widgets[ID].widget->m_text_size = SIZE;
 
         //Reset the scroll position, because it will be the wrong value if
         //new text has a different size
@@ -1429,40 +1521,16 @@ void WidgetManager::setWgtText( const int TOKEN, const char* TEXT )
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::setWgtText( const int TOKEN, const std::string TEXT )
+void WidgetManager::setWgtText(const int TOKEN, const int SIZE, const std::string TEXT)
 {
-    setWgtText( TOKEN, TEXT.c_str());
+    setWgtText(TOKEN, SIZE, TEXT.c_str());
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::setWgtTextSize( const int TOKEN, const int SIZE)
+void WidgetManager::setWgtTextColor(const int TOKEN, const GLfloat* const COLOR)
 {
     const int ID = findId(TOKEN);
-    if(ID != WGT_NONE) m_widgets[ID].widget->m_text_size = SIZE;
-    else
-    {
-        std::cerr << "WARNING: tried to set the text size of an unnamed " <<
-            "widget with token " << TOKEN << '\n';
-    }
-}
-
-//-----------------------------------------------------------------------------
-void WidgetManager::setWgtFont( const int TOKEN, const WidgetFont FONT )
-{
-    const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->setFont( FONT );
-    else
-    {
-        std::cerr << "WARNING: tried to set the font of an unnamed " <<
-            "widget with token " << TOKEN << '\n';
-    }
-}
-
-//-----------------------------------------------------------------------------
-void WidgetManager::setWgtTextColor( const int TOKEN, const GLfloat* const COLOR)
-{
-    const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_text_color = COLOR;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_text_color = COLOR;
     else
     {
         std::cerr << "WARNING: tried to set the text color of an unnamed " <<
@@ -1471,10 +1539,10 @@ void WidgetManager::setWgtTextColor( const int TOKEN, const GLfloat* const COLOR
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::setWgtResizeToText( const int TOKEN, const bool RESIZE )
+void WidgetManager::setWgtResizeToText(const int TOKEN, const bool RESIZE)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].resize_to_text = RESIZE;
+    if(ID != WGT_NONE) m_widgets[ID].resize_to_text = RESIZE;
     else
     {
         std::cerr << "WARNING: tried to set the resize to text value of an " <<
@@ -1483,10 +1551,10 @@ void WidgetManager::setWgtResizeToText( const int TOKEN, const bool RESIZE )
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::showWgtText( const int TOKEN )
+void WidgetManager::showWgtText(const int TOKEN)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_enable_text = true;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_enable_text = true;
     else
     {
         std::cerr << "WARNING: tried to show the text of an unnamed " <<
@@ -1495,10 +1563,10 @@ void WidgetManager::showWgtText( const int TOKEN )
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::hideWgtText( const int TOKEN )
+void WidgetManager::hideWgtText(const int TOKEN)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_enable_text = false;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_enable_text = false;
     else
     {
         std::cerr << "WARNING: tried to hide the text of an unnamed widget " <<
@@ -1507,10 +1575,10 @@ void WidgetManager::hideWgtText( const int TOKEN )
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::enableWgtScroll( const int TOKEN )
+void WidgetManager::enableWgtScroll(const int TOKEN)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_enable_scroll = true;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_enable_scroll = true;
     else
     {
         std::cerr << "WARNING: tried to enable scrolling of an unnamed " <<
@@ -1519,10 +1587,10 @@ void WidgetManager::enableWgtScroll( const int TOKEN )
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::disableWgtScroll( const int TOKEN )
+void WidgetManager::disableWgtScroll(const int TOKEN)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_enable_scroll = false;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_enable_scroll = false;
     else
     {
         std::cerr << "WARNING: tried to disable scrolling of an unnamed " <<
@@ -1537,8 +1605,8 @@ void WidgetManager::setWgtXScrollPos
     const WidgetScrollPos POS
 )
 {
-    if( POS == WGT_SCROLL_START_TOP || POS == WGT_SCROLL_START_BOTTOM ||
-        POS == WGT_SCROLL_END_TOP || POS == WGT_SCROLL_END_BOTTOM )
+    if(POS == WGT_SCROLL_START_TOP || POS == WGT_SCROLL_START_BOTTOM ||
+        POS == WGT_SCROLL_END_TOP || POS == WGT_SCROLL_END_BOTTOM)
     {
         std::cerr << "WARNING: tried to set the X scroll position to a " <<
             "position for the Y axis, on widget with token " << TOKEN <<
@@ -1547,7 +1615,7 @@ void WidgetManager::setWgtXScrollPos
     }
 
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE )
+    if(ID != WGT_NONE)
     {
         m_widgets[ID].widget->m_scroll_pos_x = (float)POS;
         m_widgets[ID].last_preset_scroll_x = POS;
@@ -1566,8 +1634,8 @@ void WidgetManager::setWgtYScrollPos
     const WidgetScrollPos POS
 )
 {
-    if( POS == WGT_SCROLL_START_LEFT || POS == WGT_SCROLL_START_RIGHT ||
-        POS == WGT_SCROLL_END_LEFT || POS == WGT_SCROLL_END_RIGHT )
+    if(POS == WGT_SCROLL_START_LEFT || POS == WGT_SCROLL_START_RIGHT ||
+        POS == WGT_SCROLL_END_LEFT || POS == WGT_SCROLL_END_RIGHT)
     {
         std::cerr << "WARNING: tried to set the Y scroll position to a " <<
             "position for the X axis, on widget with token " << TOKEN <<
@@ -1576,7 +1644,7 @@ void WidgetManager::setWgtYScrollPos
     }
 
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE )
+    if(ID != WGT_NONE)
     {
         m_widgets[ID].widget->m_scroll_pos_y = (float)POS;
         m_widgets[ID].last_preset_scroll_y = POS;
@@ -1589,10 +1657,10 @@ void WidgetManager::setWgtYScrollPos
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::setWgtXScrollSpeed( const int TOKEN, const int SPEED )
+void WidgetManager::setWgtXScrollSpeed(const int TOKEN, const int SPEED)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_scroll_speed_x = SPEED;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_scroll_speed_x = SPEED;
     else
     {
         std::cerr << "WARNING: tried to set the X scroll speed of an " <<
@@ -1601,10 +1669,10 @@ void WidgetManager::setWgtXScrollSpeed( const int TOKEN, const int SPEED )
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::setWgtYScrollSpeed( const int TOKEN, const int SPEED )
+void WidgetManager::setWgtYScrollSpeed(const int TOKEN, const int SPEED)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_scroll_speed_y = SPEED;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_scroll_speed_y = SPEED;
     else
     {
         std::cerr << "WARNING: tried to set the Y scroll speed of an " <<
@@ -1613,10 +1681,10 @@ void WidgetManager::setWgtYScrollSpeed( const int TOKEN, const int SPEED )
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::enableWgtRotation( const int TOKEN )
+void WidgetManager::enableWgtRotation(const int TOKEN)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_enable_rotation = true;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_enable_rotation = true;
     else
     {
         std::cerr << "WARNING: tried to enable rotation of an unnamed " <<
@@ -1625,10 +1693,10 @@ void WidgetManager::enableWgtRotation( const int TOKEN )
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::disableWgtRotation( const int TOKEN )
+void WidgetManager::disableWgtRotation(const int TOKEN)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_enable_rotation = false;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_enable_rotation = false;
     else
     {
         std::cerr << "WARNING: tried to disable rotation of an unnamed " <<
@@ -1637,10 +1705,10 @@ void WidgetManager::disableWgtRotation( const int TOKEN )
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::setWgtRotationAngle( const int TOKEN, const float ANGLE )
+void WidgetManager::setWgtRotationAngle(const int TOKEN, const float ANGLE)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_rotation_angle = ANGLE;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_rotation_angle = ANGLE;
     else
     {
         std::cerr << "WARNING: tried to set the rotation angle of an "
@@ -1649,10 +1717,10 @@ void WidgetManager::setWgtRotationAngle( const int TOKEN, const float ANGLE )
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::setWgtRotationSpeed( const int TOKEN, const int SPEED )
+void WidgetManager::setWgtRotationSpeed(const int TOKEN, const int SPEED)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_rotation_speed = SPEED;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_rotation_speed = SPEED;
     else
     {
         std::cerr << "WARNING: tried to set the rotation speed of an "
@@ -1661,10 +1729,10 @@ void WidgetManager::setWgtRotationSpeed( const int TOKEN, const int SPEED )
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::showWgtTrack( const int TOKEN )
+void WidgetManager::showWgtTrack(const int TOKEN)
 {
-    const int ID = findId( TOKEN );
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_enable_track = true;
+    const int ID = findId(TOKEN);
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_enable_track = true;
     else
     {
         std::cerr << "WARNING: tried to show the track of an unnamed widget "
@@ -1673,10 +1741,10 @@ void WidgetManager::showWgtTrack( const int TOKEN )
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::hideWgtTrack( const int TOKEN )
+void WidgetManager::hideWgtTrack(const int TOKEN)
 {
-    const int ID = findId( TOKEN );
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_enable_track = false;
+    const int ID = findId(TOKEN);
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_enable_track = false;
     else
     {
         std::cerr << "WARNING: tried to hide the track of an unnamed widget "
@@ -1685,10 +1753,10 @@ void WidgetManager::hideWgtTrack( const int TOKEN )
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::setWgtTrackNum( const int TOKEN, const int TRACK )
+void WidgetManager::setWgtTrackNum(const int TOKEN, const int TRACK)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->m_track_num = TRACK;
+    if(ID != WGT_NONE) m_widgets[ID].widget->m_track_num = TRACK;
     else
     {
         std::cerr << "WARNING: tried to set the track number of an unnamed "
@@ -1696,12 +1764,13 @@ void WidgetManager::setWgtTrackNum( const int TOKEN, const int TRACK )
     }
 }
 
+//-----------------------------------------------------------------------------
 /** pulse_widget() passes the pulse order to the right widget.
 */
 void WidgetManager::pulseWgt(const int TOKEN) const
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->pulse();
+    if(ID != WGT_NONE) m_widgets[ID].widget->pulse();
     else
     {
         std::cerr << "WARNING: tried to pulse unnamed widget with token " <<
@@ -1713,7 +1782,7 @@ void WidgetManager::pulseWgt(const int TOKEN) const
 void WidgetManager::lightenWgtColor(const int TOKEN)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->lightenColor();
+    if(ID != WGT_NONE) m_widgets[ID].widget->lightenColor();
     else
     {
         std::cerr << "WARNING: tried to lighten an unnamed widget with " <<
@@ -1725,24 +1794,24 @@ void WidgetManager::lightenWgtColor(const int TOKEN)
 void WidgetManager::darkenWgtColor(const int TOKEN)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE ) m_widgets[ID].widget->darkenColor();
+    if(ID != WGT_NONE) m_widgets[ID].widget->darkenColor();
     else
     {
         std::cerr << "WARNING: tried to darken an unnamed widget with " <<
             "token " << TOKEN << '\n';
     }
 }
-
+//-----------------------------------------------------------------------------
 /** The handlePointer() function returns the current widget under the
  *  pointer, if it's different from the selected widget. If the widget under
  *  the pointer is the selected widget, it returns WGT_NONE.
  */
-int WidgetManager::handlePointer(const int X, const int Y )
+int WidgetManager::handlePointer(const int X, const int Y)
 {
     const int NUM_WGTS = (int)m_widgets.size();
-    if( NUM_WGTS < 1 ) return WGT_NONE;
+    if(NUM_WGTS < 1) return WGT_NONE;
 
-    for( int i = 0; i < NUM_WGTS; ++i )
+    for(int i = 0; i < NUM_WGTS; ++i)
     {
         if(!(m_widgets[i].active)) continue;
         
@@ -1754,7 +1823,7 @@ int WidgetManager::handlePointer(const int X, const int Y )
            Y < m_widgets[i].widget->m_y + m_widgets[i].widget->m_height-offset)
         {
             if(m_widgets[i].token == getSelectedWgt()) return WGT_NONE;
-            setSelectedWgtToken( m_widgets[i].token );
+            setSelectedWgtToken(m_widgets[i].token);
             return m_selected_wgt_token;
         }
         
@@ -1762,98 +1831,91 @@ int WidgetManager::handlePointer(const int X, const int Y )
 
     return WGT_NONE;
 }
-
+//-----------------------------------------------------------------------------
 /** The handle_<direction>() function stores the current widget under
  *  the cursor after receiving input from a key.
  */
-int
-WidgetManager::handleLeft()
+int WidgetManager::handleLeft()
 {
-    if( m_selected_wgt_token == WGT_NONE ) return WGT_NONE;
+    if(m_selected_wgt_token == WGT_NONE) return WGT_NONE;
 
     return handleFinish(findLeftWidget(findId(m_selected_wgt_token)));
 }
-
-    int
-WidgetManager::handleRight()
+//-----------------------------------------------------------------------------
+int WidgetManager::handleRight()
 {
-    if( m_selected_wgt_token == WGT_NONE ) return WGT_NONE;
+    if(m_selected_wgt_token == WGT_NONE) return WGT_NONE;
 
     return handleFinish(findRightWidget(findId(m_selected_wgt_token)));
 }
-
-int
-WidgetManager::handleUp()
+//-----------------------------------------------------------------------------
+int WidgetManager::handleUp()
 {
-    if( m_selected_wgt_token == WGT_NONE ) return WGT_NONE;
+    if(m_selected_wgt_token == WGT_NONE) return WGT_NONE;
 
     return handleFinish(findTopWidget(findId(m_selected_wgt_token)));
 }
-
-int
-WidgetManager::handleDown()
+//-----------------------------------------------------------------------------
+int WidgetManager::handleDown()
 {
-    if( m_selected_wgt_token == WGT_NONE ) return WGT_NONE;
+    if(m_selected_wgt_token == WGT_NONE) return WGT_NONE;
 
     return handleFinish(findBottomWidget(findId(m_selected_wgt_token)));
 }
-
-int
-WidgetManager::handleFinish(const int next_wgt)
+//-----------------------------------------------------------------------------
+int WidgetManager::handleFinish(const int next_wgt)
 {
-    if( next_wgt == WGT_NONE)
+    if(next_wgt == WGT_NONE)
         return WGT_NONE;
 
-    setSelectedWgtToken( m_widgets[next_wgt].token );
+    setSelectedWgtToken(m_widgets[next_wgt].token);
     return m_selected_wgt_token;
 }
-
-void
-WidgetManager::increaseScrollSpeed(const bool fast)
+//-----------------------------------------------------------------------------
+void WidgetManager::increaseScrollSpeed(const bool fast)
 {
     //FIXME: to increase the scroll speed we substract, and to decrease
     //we add; this goes against logic, making code harder to read.
     const int ID = findId(m_selected_wgt_token);
-    if( m_widgets[ID].widget->m_enable_scroll )
+    if(m_widgets[ID].widget->m_enable_scroll)
     {
         int &speed = m_widgets[ID].widget->m_scroll_speed_y;
         //FIXME: these increases shouldn't be in pixels, but in percentages.
         //This should increase it by 1%, and the page buttons by 5%.
-        if( fast )
+        if(fast)
         {
-            if( speed > 0 && speed < 50 ) speed = 0;
+            if(speed > 0 && speed < 50) speed = 0;
             else speed -= 50;
         }
         else
         {
-            if( speed > 0 && speed < 10 ) speed = 0;
+            if(speed > 0 && speed < 10) speed = 0;
             else speed -= 10;
         }
     }
 }
-
-void
-WidgetManager::decreaseScrollSpeed(const bool fast)
+//-----------------------------------------------------------------------------
+void WidgetManager::decreaseScrollSpeed(const bool fast)
 {
     const int ID = findId(m_selected_wgt_token);
-    if( m_widgets[ID].widget->m_enable_scroll )
+    if(m_widgets[ID].widget->m_enable_scroll)
     {
         int &speed = m_widgets[ID].widget->m_scroll_speed_y;
         //FIXME: these increases shouldn't be in pixels, but in percentages.
         //This should increase it by 1%, and the page buttons by 5%.
-        if( fast )
+        if(fast)
         {
-            if( speed < 0 && speed > -50 ) speed = 0;
+            if(speed < 0 && speed > -50) speed = 0;
             else speed += 50;
         }
         else
         {
-            if( speed < 0 && speed > -10 ) speed = 0;
+            if(speed < 0 && speed > -10) speed = 0;
             else speed += 10;
         }
     }
 }
-
+//-----------------------------------------------------------------------------
 /** findLeftWidget() returns the closest widget to the left of START_WGT.
  *  We use the center of the widgets as the reference points; then, we
  *  filter any widget that is not to the left, and favor the ones that are
@@ -1870,39 +1932,39 @@ int WidgetManager::findLeftWidget(const int START_WGT) const
     int closest_y_dist = user_config->m_height;
 
     const int START_WGT_Y_CENTER = m_widgets[START_WGT].widget->m_y +
-        ( m_widgets[START_WGT].widget->m_height / 2 );
+        (m_widgets[START_WGT].widget->m_height / 2);
     const int START_WGT_X_CENTER = m_widgets[START_WGT].widget->m_x +
-        ( m_widgets[START_WGT].widget->m_width / 2 );
+        (m_widgets[START_WGT].widget->m_width / 2);
 
     int curr_wgt_x_center, curr_wgt_y_center;
     int x_dist, y_dist;
 
-    for( int i = 0; i < NUM_WIDGETS; ++i )
+    for(int i = 0; i < NUM_WIDGETS; ++i)
     {
         if(!(m_widgets[i].active)) continue;
 
-        curr_wgt_y_center = m_widgets[i].widget->m_y + ( m_widgets[i].widget->m_height / 2 );
-        curr_wgt_x_center = m_widgets[i].widget->m_x + ( m_widgets[i].widget->m_width / 2 );
+        curr_wgt_y_center = m_widgets[i].widget->m_y + (m_widgets[i].widget->m_height / 2);
+        curr_wgt_x_center = m_widgets[i].widget->m_x + (m_widgets[i].widget->m_width / 2);
 
         x_dist = START_WGT_X_CENTER - curr_wgt_x_center;
-        y_dist = abs( curr_wgt_y_center - START_WGT_Y_CENTER );
+        y_dist = abs(curr_wgt_y_center - START_WGT_Y_CENTER);
 
         //Filter out all widgets that are not to the left and choose the
         //widget that is closest in the Y-axis
-        if( x_dist > 0 && y_dist <= closest_y_dist )
+        if(x_dist > 0 && y_dist <= closest_y_dist)
         {
             closest_y_dist = y_dist;
 
             //If this is the first widget with this vertical distance, pick
             //it as the current closest widget
-            if( y_dist != closest_y_dist )
+            if(y_dist != closest_y_dist)
             {
                 closest_x_dist = user_config->m_width; //Reset the distance
                 closest_wgt = i;
             }
             //If there is more than one widget with the same vertical
             //distance, choose the one that is closest in the X-axis
-            else if( x_dist <= closest_x_dist )
+            else if(x_dist <= closest_x_dist)
             {
                 closest_x_dist = x_dist;
                 closest_wgt = i;
@@ -1912,7 +1974,7 @@ int WidgetManager::findLeftWidget(const int START_WGT) const
 
     return closest_wgt;
 }
-
+//-----------------------------------------------------------------------------
 /** findRightWidget() returns the closest widget to the right of START_WGT
  */
 int WidgetManager::findRightWidget(const int START_WGT) const
@@ -1923,35 +1985,35 @@ int WidgetManager::findRightWidget(const int START_WGT) const
     int closest_y_dist = user_config->m_height;
 
     const int START_WGT_Y_CENTER = m_widgets[START_WGT].widget->m_y +
-        ( m_widgets[START_WGT].widget->m_height / 2 );
+        (m_widgets[START_WGT].widget->m_height / 2);
     const int START_WGT_X_CENTER = m_widgets[START_WGT].widget->m_x +
-        ( m_widgets[START_WGT].widget->m_width / 2 );
+        (m_widgets[START_WGT].widget->m_width / 2);
 
     int curr_wgt_x_center, curr_wgt_y_center;
     int x_dist, y_dist;
 
-    for( int i = 0; i < NUM_WIDGETS; ++i )
+    for(int i = 0; i < NUM_WIDGETS; ++i)
     {
         if(!(m_widgets[i].active)) continue;
 
-        curr_wgt_y_center = m_widgets[i].widget->m_y + ( m_widgets[i].widget->m_height / 2 );
-        curr_wgt_x_center = m_widgets[i].widget->m_x + ( m_widgets[i].widget->m_width / 2 );
+        curr_wgt_y_center = m_widgets[i].widget->m_y + (m_widgets[i].widget->m_height / 2);
+        curr_wgt_x_center = m_widgets[i].widget->m_x + (m_widgets[i].widget->m_width / 2);
 
         //Notice that the order of this substraction is the *only* difference
         //from the findLeftWidget() function
         x_dist = curr_wgt_x_center - START_WGT_X_CENTER;
-        y_dist = abs( curr_wgt_y_center - START_WGT_Y_CENTER );
+        y_dist = abs(curr_wgt_y_center - START_WGT_Y_CENTER);
 
-        if( x_dist > 0 && y_dist <= closest_y_dist )
+        if(x_dist > 0 && y_dist <= closest_y_dist)
         {
             closest_y_dist = y_dist;
 
-            if( y_dist != closest_y_dist )
+            if(y_dist != closest_y_dist)
             {
                 closest_x_dist = user_config->m_width;
                 closest_wgt = i;
             }
-            else if( x_dist <= closest_x_dist )
+            else if(x_dist <= closest_x_dist)
             {
                 closest_x_dist = x_dist;
                 closest_wgt = i;
@@ -1961,6 +2023,7 @@ int WidgetManager::findRightWidget(const int START_WGT) const
 
     return closest_wgt;
 }
+//-----------------------------------------------------------------------------
 /** findTopWidget() returns the closest widget on top of START_WGT.
  *  Remember that for the widget manager, the value 0 in the y-axis is in
  *  the bottom of the screen.
@@ -1973,39 +2036,39 @@ int WidgetManager::findTopWidget(const int START_WGT) const
     int closest_y_dist = user_config->m_height;
 
     const int START_WGT_Y_CENTER = m_widgets[START_WGT].widget->m_y +
-        ( m_widgets[START_WGT].widget->m_height / 2 );
+        (m_widgets[START_WGT].widget->m_height / 2);
     const int START_WGT_X_CENTER = m_widgets[START_WGT].widget->m_x +
-        ( m_widgets[START_WGT].widget->m_width / 2 );
+        (m_widgets[START_WGT].widget->m_width / 2);
 
     int curr_wgt_x_center, curr_wgt_y_center;
     int x_dist, y_dist;
 
-    for( int i = 0; i < NUM_WIDGETS; ++i )
+    for(int i = 0; i < NUM_WIDGETS; ++i)
     {
         if(!(m_widgets[i].active)) continue;
 
-        curr_wgt_y_center = m_widgets[i].widget->m_y + ( m_widgets[i].widget->m_height / 2 );
-        curr_wgt_x_center = m_widgets[i].widget->m_x + ( m_widgets[i].widget->m_width / 2 );
+        curr_wgt_y_center = m_widgets[i].widget->m_y + (m_widgets[i].widget->m_height / 2);
+        curr_wgt_x_center = m_widgets[i].widget->m_x + (m_widgets[i].widget->m_width / 2);
 
         y_dist = curr_wgt_y_center - START_WGT_Y_CENTER;
-        x_dist = abs( curr_wgt_x_center - START_WGT_X_CENTER );
+        x_dist = abs(curr_wgt_x_center - START_WGT_X_CENTER);
 
         //Filter out all widgets that are not on top and choose the
         //widget that is closest in the X-axis
-        if( y_dist > 0 && x_dist <= closest_x_dist )
+        if(y_dist > 0 && x_dist <= closest_x_dist)
         {
             closest_x_dist = x_dist;
 
             //If this is the first widget with this vertical distance, pick
             //it as the current closest widget
-            if( x_dist != closest_x_dist )
+            if(x_dist != closest_x_dist)
             {
                 closest_y_dist = user_config->m_height;
                 closest_wgt = i;
             }
             //If there is more than one widget with the same horizontal
             //distance, choose the one that is closest in the Y-axis
-            else if( y_dist <= closest_y_dist )
+            else if(y_dist <= closest_y_dist)
             {
                 closest_y_dist = y_dist;
                 closest_wgt = i;
@@ -2015,7 +2078,7 @@ int WidgetManager::findTopWidget(const int START_WGT) const
 
     return closest_wgt;
 }
-
+//-----------------------------------------------------------------------------
 /** findBottomWidget() returns the closest widget under START_WGT.
  *  Remember that for the widget manager, the value 0 in the y-axis is in
  *  the bottom of the screen.
@@ -2028,35 +2091,35 @@ int WidgetManager::findBottomWidget(const int START_WGT) const
     int closest_y_dist = user_config->m_height;
 
     const int START_WGT_Y_CENTER = m_widgets[START_WGT].widget->m_y +
-        ( m_widgets[START_WGT].widget->m_height / 2 );
+        (m_widgets[START_WGT].widget->m_height / 2);
     const int START_WGT_X_CENTER = m_widgets[START_WGT].widget->m_x +
-        ( m_widgets[START_WGT].widget->m_width / 2 );
+        (m_widgets[START_WGT].widget->m_width / 2);
 
     int curr_wgt_x_center, curr_wgt_y_center;
     int x_dist, y_dist;
 
-    for( int i = 0; i < NUM_WIDGETS; ++i )
+    for(int i = 0; i < NUM_WIDGETS; ++i)
     {
         if(!(m_widgets[i].active)) continue;
 
-        curr_wgt_y_center = m_widgets[i].widget->m_y + ( m_widgets[i].widget->m_height / 2 );
-        curr_wgt_x_center = m_widgets[i].widget->m_x + ( m_widgets[i].widget->m_width / 2 );
+        curr_wgt_y_center = m_widgets[i].widget->m_y + (m_widgets[i].widget->m_height / 2);
+        curr_wgt_x_center = m_widgets[i].widget->m_x + (m_widgets[i].widget->m_width / 2);
 
         //Notice that the order of this substraction is the *only* difference
         //from the findTopWidget() function
         y_dist = START_WGT_Y_CENTER - curr_wgt_y_center;
-        x_dist = abs( curr_wgt_x_center - START_WGT_X_CENTER );
+        x_dist = abs(curr_wgt_x_center - START_WGT_X_CENTER);
 
-        if( y_dist > 0 && x_dist <= closest_x_dist )
+        if(y_dist > 0 && x_dist <= closest_x_dist)
         {
             closest_x_dist = x_dist;
 
-            if( x_dist != closest_x_dist )
+            if(x_dist != closest_x_dist)
             {
                 closest_y_dist = user_config->m_height;
                 closest_wgt = i;
             }
-            else if( y_dist <= closest_y_dist )
+            else if(y_dist <= closest_y_dist)
             {
                 closest_y_dist = y_dist;
                 closest_wgt = i;
@@ -2070,7 +2133,7 @@ int WidgetManager::findBottomWidget(const int START_WGT) const
 //-----------------------------------------------------------------------------
 void WidgetManager::setSelectedWgtToken(const int TOKEN)
 {
-    if( m_selected_wgt_token != TOKEN )
+    if(m_selected_wgt_token != TOKEN)
     {
         m_selected_wgt_token = TOKEN;
         m_selection_change = true;
@@ -2078,10 +2141,10 @@ void WidgetManager::setSelectedWgtToken(const int TOKEN)
 }
 
 //-----------------------------------------------------------------------------
-void WidgetManager::resizeWgtToText( const int TOKEN )
+void WidgetManager::resizeWgtToText(const int TOKEN)
 {
     const int ID = findId(TOKEN);
-    if( ID != WGT_NONE )
+    if(ID != WGT_NONE)
     {
         m_widgets[ID].widget->resizeToText();
 
@@ -2101,7 +2164,7 @@ void WidgetManager::resizeWgtToText( const int TOKEN )
             "widget with token " << TOKEN << '\n';
     }
 }
-
+//-----------------------------------------------------------------------------
 /** reloadFonts() sets the pointers to the fonts of the guis
  * to their choosen fonts; it's useful in cases where you
  * free the font's memory (which makes the pointers invalid),
@@ -2111,27 +2174,27 @@ void WidgetManager::resizeWgtToText( const int TOKEN )
 void WidgetManager::reloadFonts()
 {
     const int NUM_WIDGETS = (int)m_widgets.size();
-    for( int i = 0; i < NUM_WIDGETS; ++i )
+    for(int i = 0; i < NUM_WIDGETS; ++i)
     {
         m_widgets[i].widget->setFont(
-            m_widgets[i].widget->m_curr_widget_font );
+            m_widgets[i].widget->m_curr_widget_font);
     }
 }
 
-// ----------------------------------------------------------------------------
+//----------------------------------------------------------------------------
 void WidgetManager::setPosition(const int token,
                                 WidgetDirection hori,  float percentage_x, 
                                 WidgetDirection verti, float percentage_y)
 {
     const int id = findId(token);
-    if( id != WGT_NONE )
+    if(id != WGT_NONE)
         m_widgets[id].widget->setPosition(hori,  percentage_x,
                                           verti, percentage_y);
 }   // setPosition
 
-// ----------------------------------------------------------------------------
-/** Sets the width of all widgets between widget_min and widget_max to 
-    be the same */
+//----------------------------------------------------------------------------
+/** Sets the width between widget_min and widget_max to be the same
+ */
 void WidgetManager::sameWidth(int widget_min, int widget_max)
 {
     int width = -1;
@@ -2141,7 +2204,7 @@ void WidgetManager::sameWidth(int widget_min, int widget_max)
         Widget *w = m_widgets[id].widget;
         w->m_width = (int)(user_config->m_width * m_widgets[id].min_width * 0.01);
 
-        if( m_widgets[id].resize_to_text ) w->resizeToText();
+        if(m_widgets[id].resize_to_text) w->resizeToText();
 
         if(width < w->m_width)
             width = w->m_width;
@@ -2155,3 +2218,31 @@ void WidgetManager::sameWidth(int widget_min, int widget_max)
 
 }   // sameWidth
 
+//----------------------------------------------------------------------------
+/** Sets the height between widget_min and widget_max
+ *  to be the same
+ */
+void WidgetManager::sameHeight(int widget_min, int widget_max)
+{
+    int height = -1;
+    for(int i=widget_min; i<=widget_max; i++)
+    {
+        const int id = findId(i);
+        Widget *w = m_widgets[id].widget;
+        w->m_height = (int)(user_config->m_height *
+            m_widgets[id].min_height * 0.01f);
+
+        if(m_widgets[id].resize_to_text) w->resizeToText();
+
+        if(height < w->m_height)
+            height = w->m_height;
+    }
+    for(int i=widget_min; i<=widget_max; i++)
+    {
+        const int id = findId(i);
+        m_widgets[id].min_height = (float)height * 100.0f /
+            user_config->m_height;
+        m_widgets[id].widget->m_height = height;
+    }
+
+}   // sameHeight

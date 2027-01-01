@@ -61,18 +61,18 @@ HelpPageOne::HelpPageOne()
     (
         false,
         "",
-        WGT_FNT_SML,
+        10,
         WGT_FONT_GUI,
         WGT_WHITE,
         true
     );
-    widget_manager->addTextWgt(WTOK_MSG1, 50, 7, 20,
+    widget_manager->addTextWgt(WTOK_MSG1, 50, 7, 15,
         _("Force your rivals bite *your* dust!") );
     widget_manager->breakLine();
 
-    widget_manager->addTextWgt(WTOK_MSG2, 60, 7, 20,
+    widget_manager->addTextWgt(WTOK_MSG2, 60, 7, 15,
         _("Grab blue boxes and nitro") );
-    widget_manager->addTextWgt(WTOK_MSG3, 30, 7, 20, _("Avoid bananas"));
+    widget_manager->addTextWgt(WTOK_MSG3, 30, 7, 15, _("Avoid bananas"));
     widget_manager->breakLine();
 
     /*Rotating 3D models*/
@@ -101,7 +101,7 @@ HelpPageOne::HelpPageOne()
     m_banana->addKid(hm);
 
     /*Empty widget to cover the space for the 3D models*/
-    widget_manager->addEmptyWgt( WidgetManager::WGT_NONE, 100, 15);
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 15);
     widget_manager->breakLine();
 /*
     widget_manager->addTextWgt(WTOK_MSG4, 100, 13,
@@ -114,46 +114,46 @@ get stuck or fall too far, use the rescue button to get back on track."));
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 1);
     widget_manager->breakLine();
 
-    widget_manager->addTextWgt(WTOK_MSG5, 80, 10, 20,
+    widget_manager->addTextWgt(WTOK_MSG5, 80, 10, 12,
         _("The current key bindings can be seen/changed in the\nOptions->Player Config menu."));
     widget_manager->breakLine();
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 1);
     widget_manager->breakLine();
 
-    widget_manager->addTextWgt(WTOK_MSG6, 100, 17, 20,
+    widget_manager->addTextWgt(WTOK_MSG6, 100, 17, 12,
 _("Collecting nitro allows you to get speed boosts whenever you\nwish by pressing the appropriate key. You can see your\ncurrent level of nitro in the bar at the right of the game screen."));
-    widget_manager->setWgtResizeToText(WTOK_MSG6, false);
     widget_manager->breakLine();
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 1);
     widget_manager->breakLine();
 
-    widget_manager->addTextWgt(WTOK_MSG7, 87, 8, 20,
+    widget_manager->addTextWgt(WTOK_MSG7, 75, 8, 12,
 _("If you see a button with a lock like the one to the right,\n\
 you need to complete a challenge to unlock it."));
 
-    widget_manager->addImgWgt(WTOK_LOCK, 20, 8, 0);
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 1, 1);
+
+    widget_manager->addImgWgtCorners(WTOK_LOCK, 20, 8, 0);
     widget_manager->setWgtLockTexture(WTOK_LOCK);
     widget_manager->breakLine();
 
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 1);
     widget_manager->breakLine();
-
     
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 1);
     widget_manager->breakLine();
     
-    widget_manager->addTextWgt(WTOK_MSG8, 87, 8, 20,
+    widget_manager->addTextWgt(WTOK_MSG8, 87, 8, 12,
                                _("The 'sharp turn' key allows you to do sharp turns\nand have better control in tight curves"));
     widget_manager->breakLine();
     
     /*Buttons at the bottom*/
-    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 16);
+    widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 100, 7);
     widget_manager->breakLine();
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 30, 7);
-    widget_manager->addTextButtonWgt(WTOK_QUIT, 40, 7, 20,
+    widget_manager->addTextButtonWgt(WTOK_QUIT, 40, 7, 12,
                                     _("Back to the menu"));
     
-    widget_manager->addTextButtonWgt(WTOK_SECOND_PAGE, 30, 7, 20,
+    widget_manager->addTextButtonWgt(WTOK_SECOND_PAGE, 30, 7, 12,
                                     _("Next >"));
 
     widget_manager->layout(WGT_AREA_TOP);
@@ -182,8 +182,8 @@ void HelpPageOne::update(float dt)
 {
     m_clock += dt * 40.0f;
 
-    if (m_box != NULL && m_small_nitro != NULL && m_big_nitro != NULL
-        && m_banana != NULL )
+    if(m_box != NULL && m_small_nitro != NULL && m_big_nitro != NULL
+       && m_banana != NULL)
     {
         ssgContext* oldContext = ssgGetCurrentContext();
         m_context -> makeCurrent();
@@ -192,7 +192,7 @@ void HelpPageOne::update(float dt)
 
         sgCoord cam_pos;
         sgSetCoord(&cam_pos, 0, 0, 0, 0, 0, 0);
-        m_context -> setCamera ( &cam_pos ) ;
+        m_context -> setCamera(&cam_pos);
 
         glEnable (GL_DEPTH_TEST);
         sgCoord trans;
@@ -209,13 +209,13 @@ void HelpPageOne::update(float dt)
         m_banana->setTransform (&trans);
 
         glShadeModel(GL_SMOOTH);
-        ssgCullAndDraw ( m_box ) ;
-        ssgCullAndDraw ( m_small_nitro ) ;
-        ssgCullAndDraw ( m_big_nitro ) ;
-        ssgCullAndDraw ( m_banana ) ;
-        glViewport ( 0, 0, user_config->m_width, user_config->m_height ) ;
+        ssgCullAndDraw(m_box) ;
+        ssgCullAndDraw(m_small_nitro);
+        ssgCullAndDraw(m_big_nitro);
+        ssgCullAndDraw(m_banana);
+        glViewport(0, 0, user_config->m_width, user_config->m_height);
 
-        glDisable (GL_DEPTH_TEST);
+        glDisable(GL_DEPTH_TEST);
         oldContext->makeCurrent();
     }
 
@@ -225,7 +225,7 @@ void HelpPageOne::update(float dt)
 //-----------------------------------------------------------------------------
 void HelpPageOne::select()
 {
-    switch ( widget_manager->getSelectedWgt() )
+    switch(widget_manager->getSelectedWgt())
     {
         case WTOK_SECOND_PAGE:
             //This switches the first page with the second page, so they

@@ -65,24 +65,29 @@ CreditsMenu::CreditsMenu()
     }
 
 
-    widget_manager->addTextWgt(WTOK_CREDITS, 100, 93, 20, "" );
+    Widget *credits_wgt = widget_manager->addTextWgt(WTOK_CREDITS, 93, 85, 0, "");
+    credits_wgt->setPosition(WGT_DIR_CENTER, 0.0f, WGT_DIR_FROM_TOP, 0.0f);
     //FIXME: maybe I should make scroll names more consistent
-    widget_manager->enableWgtScroll( WTOK_CREDITS );
-    widget_manager->setWgtYScrollPos( WTOK_CREDITS, WGT_SCROLL_START_BOTTOM );
-    widget_manager->setWgtCornerRadius( WTOK_CREDITS, 1);
-    widget_manager->showWgtBorder( WTOK_CREDITS );
-    widget_manager->setWgtBorderColor( WTOK_CREDITS, WGT_TRANS_GREEN );
-    widget_manager->setWgtBorderPercentage( WTOK_CREDITS, 2);
-    widget_manager->setWgtYScrollSpeed( WTOK_CREDITS, -80 );
+    widget_manager->enableWgtScroll(WTOK_CREDITS);
+    widget_manager->setWgtRoundCorners(WTOK_CREDITS, WGT_AREA_BOT);
+    widget_manager->setWgtYScrollPos(WTOK_CREDITS, WGT_SCROLL_START_BOTTOM);
+    widget_manager->setWgtCornerRadius(WTOK_CREDITS, 3);
+    widget_manager->setWgtYScrollSpeed(WTOK_CREDITS, -80);
     widget_manager->breakLine();
     
-    widget_manager->addTextButtonWgt(WTOK_QUIT, 40, 7, 20,
-                                    _("Go back to the main menu"));
+    Widget *space_wgt = widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 30, 5);
+    space_wgt->setPosition(WGT_DIR_CENTER, 0.0f, credits_wgt,
+                           WGT_DIR_UNDER_WIDGET, 0.0f, credits_wgt);
+
+    Widget *quit_wgt = widget_manager->addTextButtonWgt(WTOK_QUIT, 30, 7, 12,
+                                                      _("Go back to the main menu"));
+    quit_wgt->setPosition(WGT_DIR_CENTER, 0.0f, space_wgt,
+                          WGT_DIR_UNDER_WIDGET, 0.0f, space_wgt);
 
     widget_manager->layout(WGT_AREA_TOP);
 
     //This is done after layout so the widget doesn't gets resized.
-    widget_manager->setWgtText(WTOK_CREDITS, credits_text);
+    widget_manager->setWgtText(WTOK_CREDITS, 12, credits_text);
 }   // CreditsMenu
 
 //-----------------------------------------------------------------------------
@@ -94,7 +99,7 @@ CreditsMenu::~CreditsMenu()
 //-----------------------------------------------------------------------------
 void CreditsMenu::select()
 {
-    switch( widget_manager->getSelectedWgt() )
+    switch(widget_manager->getSelectedWgt())
     {
         case WTOK_QUIT:
             menu_manager->popMenu();

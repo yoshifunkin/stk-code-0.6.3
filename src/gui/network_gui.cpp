@@ -106,7 +106,7 @@ void NetworkGUI::select()
     {
         case WTOK_SERVER_ADDRESS:
             // Switch to typing in the address of the server
-            widget_manager->setWgtText(WTOK_SERVER_ADDRESS, (m_server_address + "<").c_str());
+            widget_manager->setWgtText(WTOK_SERVER_ADDRESS, 10, (m_server_address + "<").c_str());
             inputDriver->setMode(SDLDriver::LOWLEVEL);
             break;
         case WTOK_CONNECT:
@@ -115,7 +115,7 @@ void NetworkGUI::select()
             // manager to display, and set the state so that the actual
             // connection is done later when updating.
             m_state=NGS_CONNECT_DISPLAY;
-            widget_manager->setWgtText(WTOK_MESSAGE, _("Waiting for server"));
+            widget_manager->setWgtText(WTOK_MESSAGE, 10, _("Waiting for server"));
             widget_manager->resizeWgtToText(WTOK_MESSAGE);
             widget_manager->showWgt(WTOK_MESSAGE);
             widget_manager->hideWgt(WTOK_CONNECT, WTOK_SERVER_ADDRESS);
@@ -152,14 +152,14 @@ void NetworkGUI::select()
 //-----------------------------------------------------------------------------
 void NetworkGUI::switchToWaitForConnectionMode()
 {
-    widget_manager->setWgtText(WTOK_CONNECT, _("Connected:"));
+    widget_manager->setWgtText(WTOK_CONNECT, 10, _("Connected:"));
     widget_manager->hideWgtRect(WTOK_CONNECT);
     widget_manager->deactivateWgt(WTOK_CONNECT); //make it non-selectable
-    widget_manager->setWgtText(WTOK_QUIT, _("OK"));
+    widget_manager->setWgtText(WTOK_QUIT, 10, _("OK"));
     widget_manager->hideWgt(WTOK_SERVER_ADDRESS);
     widget_manager->showWgt(WTOK_CONNECTED);
     widget_manager->hideWgt(WTOK_SERVER);
-    widget_manager->setWgtText(WTOK_TITLE,_("Waiting for clients"));
+    widget_manager->setWgtText(WTOK_TITLE, 10, _("Waiting for clients"));
     widget_manager->hideWgt(WTOK_MESSAGE);
     m_num_clients = 0;
 }   // switchToWaitForConnectionMode
@@ -176,7 +176,7 @@ void NetworkGUI::update(float dt)
         network_manager->becomeClient();
         if(!network_manager->initialiseConnections())
         {
-            widget_manager->setWgtText(WTOK_MESSAGE, _("Can't connect to server"));
+            widget_manager->setWgtText(WTOK_MESSAGE, 10, _("Can't connect to server"));
             widget_manager->resizeWgtToText(WTOK_MESSAGE);
             widget_manager->showWgt(WTOK_QUIT);
             network_manager->disableNetworking();
@@ -201,7 +201,7 @@ void NetworkGUI::update(float dt)
     {
         s+=network_manager->getClientName(i)+"\n";
     }
-    widget_manager->setWgtText(WTOK_CONNECTED, s);
+    widget_manager->setWgtText(WTOK_CONNECTED, 10, s);
 }   // update
 
 //-----------------------------------------------------------------------------
@@ -232,7 +232,7 @@ void NetworkGUI::inputKeyboard(SDLKey key, int unicode)
         if (m_server_address.size() >=1)
             m_server_address.erase(m_server_address.size()-1, 1);
         
-        widget_manager->setWgtText(WTOK_SERVER_ADDRESS, (m_server_address + "<").c_str());
+        widget_manager->setWgtText(WTOK_SERVER_ADDRESS, 10, (m_server_address + "<").c_str());
         break;
         break;
     default:
@@ -242,7 +242,7 @@ void NetworkGUI::inputKeyboard(SDLKey key, int unicode)
         // take care of upper/lower case etc.
       if (unicode && (int)m_server_address.size() <= SERVER_NAME_MAX)
             m_server_address += (char) unicode;
-        widget_manager->setWgtText(WTOK_SERVER_ADDRESS, (m_server_address + "<").c_str());
+        widget_manager->setWgtText(WTOK_SERVER_ADDRESS, 10, (m_server_address + "<").c_str());
         break;
     }
 
@@ -276,7 +276,7 @@ void NetworkGUI::handle(GameAction ga, int value)
                     s<<m_server_address<<":"<<user_config->m_server_port;
                     m_server_address=s.str();
                 }
-                widget_manager->setWgtText(WTOK_SERVER_ADDRESS, m_server_address.c_str());
+                widget_manager->setWgtText(WTOK_SERVER_ADDRESS, 10, m_server_address.c_str());
 
                 inputDriver->setMode(SDLDriver::MENU);
             }
@@ -291,7 +291,7 @@ void NetworkGUI::handle(GameAction ga, int value)
                 std::ostringstream s;
                 s<<user_config->m_server_address<<":"<<user_config->m_server_port;
                 m_server_address=s.str();
-                widget_manager->setWgtText(WTOK_SERVER_ADDRESS, m_server_address.c_str());
+                widget_manager->setWgtText(WTOK_SERVER_ADDRESS, 10, m_server_address.c_str());
 
                 inputDriver->setMode(SDLDriver::MENU);
                 break;

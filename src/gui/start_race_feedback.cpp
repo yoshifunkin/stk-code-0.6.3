@@ -15,12 +15,17 @@
 //  along with this program; if not, write to the Free Software
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
+#include "gui/widget_manager.hpp"
+// pas lui
 #include "start_race_feedback.hpp"
 
+// pas lui nn plus
 #include "race_manager.hpp"
-#include "gui/widget_manager.hpp"
+// pas lui aussi
 #include "network/network_manager.hpp"
+// pas lui aussi
 #include "utils/translation.hpp"
+
 
 enum WidgetTokens
 {
@@ -33,9 +38,9 @@ StartRaceFeedback::StartRaceFeedback()
     m_is_first_frame = true;
     //Add some feedback so people know they are going to start the race
     widget_manager->reset();
-    widget_manager->addTextWgt(WTOK_MSG, 60, 7, 20, "");
+    widget_manager->addTextWgt(WTOK_MSG, 60, 7, 12, "");
 
-    widget_manager->setWgtText(WTOK_MSG, _("Synchronising network..."));
+    widget_manager->setWgtText(WTOK_MSG, 12, _("Synchronising network..."));
 
     if(network_manager->getMode()==NetworkManager::NW_NONE)
     {
@@ -82,7 +87,7 @@ void StartRaceFeedback::update(float delta)
 
     // Waiting is finished, switch to loading
     // ======================================
-    widget_manager->setWgtText(WTOK_MSG, _("Loading race..."));
+    widget_manager->setWgtText(WTOK_MSG, 12, _("Loading race..."));
     widget_manager->update(delta);
 
     // We can't do the actual loading etc. in the first call here, since then

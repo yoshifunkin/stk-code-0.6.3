@@ -85,38 +85,37 @@ RaceOptions::RaceOptions()
     
     // Difficulty
     // ==========
-    // if there is no AI, no point asking for its difficulty...
-    // There's also no point asking the player for the amount of karts
-    // since tt will always be the same as the number of human players
-    if(!RaceManager::isBattleMode( race_manager->getMinorMode() ))
-    {
-        widget_manager->addTextWgt(WTOK_DIFFICULTY_TITLE, DESC_WIDTH, 7, 20, _("Difficulty"));
-        widget_manager->hideWgtRect(WTOK_DIFFICULTY_TITLE);
-        widget_manager->addTextButtonWgt(WTOK_DIFFICULTY_DOWN, 3, 7, 20, " < ");
-        
-        widget_manager->addTextWgt(WTOK_DIFFICULTY, ITEM_WIDTH, 7, 20, getDifficultyString(m_difficulty));
-        widget_manager->setWgtBorderPercentage(WTOK_DIFFICULTY, 10);
-        widget_manager->showWgtBorder(WTOK_DIFFICULTY);
-        widget_manager->hideWgtRect(WTOK_DIFFICULTY);
-        
-        widget_manager->addTextButtonWgt(WTOK_DIFFICULTY_UP, 3, 7, 20, " > ");
-        
-        widget_manager->breakLine();
-        
+    widget_manager->addTextWgt(WTOK_DIFFICULTY_TITLE, DESC_WIDTH, 7, 18, _("Difficulty"));
+    widget_manager->hideWgtRect(WTOK_DIFFICULTY_TITLE);
+    widget_manager->addTextButtonWgt(WTOK_DIFFICULTY_DOWN, 3, 7, 15, " < ");
+    
+    widget_manager->addTextWgt(WTOK_DIFFICULTY, ITEM_WIDTH, 7, 15, getDifficultyString(m_difficulty));
+    widget_manager->setWgtBorderPercentage(WTOK_DIFFICULTY, 10);
+    widget_manager->showWgtBorder(WTOK_DIFFICULTY);
+    widget_manager->hideWgtRect(WTOK_DIFFICULTY);
+    
+    widget_manager->addTextButtonWgt(WTOK_DIFFICULTY_UP, 3, 7, 15, " > ");
+    
+    widget_manager->breakLine();
+
+    if(!RaceManager::isBattleMode(race_manager->getMinorMode()))
+    {    
         // Number of karts
         // ===============
-        widget_manager->addTextWgt(WTOK_KARTS_TITLE, DESC_WIDTH, 7, 20, _("Number of karts") );
+        // if there is no AI, no point asking for its numbers of karts
+        // since tt will always be the same as the number of human players
+        widget_manager->addTextWgt(WTOK_KARTS_TITLE, DESC_WIDTH, 7, 18, _("Number of karts") );
         widget_manager->hideWgtRect(WTOK_KARTS_TITLE);
-        widget_manager->addTextButtonWgt(WTOK_KARTS_DOWN, 3, 7, 20, " < ");
+        widget_manager->addTextButtonWgt(WTOK_KARTS_DOWN, 3, 7, 15, " < ");
         
         char string_num_karts[MAX_MESSAGE_LENGTH];
         snprintf(string_num_karts, MAX_MESSAGE_LENGTH, "%d", m_num_karts);
-        widget_manager->addTextWgt(WTOK_KARTS, ITEM_WIDTH, 7, 20, string_num_karts);
+        widget_manager->addTextWgt(WTOK_KARTS, ITEM_WIDTH, 7, 15, string_num_karts);
         widget_manager->setWgtBorderPercentage(WTOK_KARTS, 10);
         widget_manager->showWgtBorder(WTOK_KARTS);
         widget_manager->hideWgtRect(WTOK_KARTS);
         
-        widget_manager->addTextButtonWgt(WTOK_KARTS_UP, 3, 7, 20, " > ");
+        widget_manager->addTextButtonWgt(WTOK_KARTS_UP, 3, 7, 15, " > ");
         
         widget_manager->breakLine();
     }
@@ -126,18 +125,18 @@ RaceOptions::RaceOptions()
     if(race_manager->getMajorMode() != RaceManager::MAJOR_MODE_GRAND_PRIX &&
        RaceManager::modeHasLaps(race_manager->getMinorMode()))
     {
-        widget_manager->addTextWgt(WTOK_LAPS_TITLE, DESC_WIDTH, 7, 20, _("Number of laps"));
+        widget_manager->addTextWgt(WTOK_LAPS_TITLE, DESC_WIDTH, 7, 18, _("Number of laps"));
         widget_manager->hideWgtRect(WTOK_LAPS_TITLE);
-        widget_manager->addTextButtonWgt(WTOK_LAPS_DOWN, 3, 7, 20, " < ");
+        widget_manager->addTextButtonWgt(WTOK_LAPS_DOWN, 3, 7, 15, " < ");
 
         char string_num_laps[MAX_MESSAGE_LENGTH];
         snprintf(string_num_laps, MAX_MESSAGE_LENGTH, "%d", m_num_laps);
-        widget_manager->addTextWgt(WTOK_LAPS, ITEM_WIDTH, 7, 20, string_num_laps);
+        widget_manager->addTextWgt(WTOK_LAPS, ITEM_WIDTH, 7, 15, string_num_laps);
         widget_manager->setWgtBorderPercentage(WTOK_LAPS, 10);
         widget_manager->showWgtBorder(WTOK_LAPS);
         widget_manager->hideWgtRect(WTOK_LAPS);
 
-        widget_manager->addTextButtonWgt(WTOK_LAPS_UP, 3, 7, 20, " > ");
+        widget_manager->addTextButtonWgt(WTOK_LAPS_UP, 3, 7, 15, " > ");
     }
     widget_manager->breakLine();
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 10, 10);
@@ -145,7 +144,7 @@ RaceOptions::RaceOptions()
 
     // Bottom buttons
     // ==============
-    widget_manager->addTextButtonWgt(WTOK_START, 60, 7, 20, _("Start race"));
+    widget_manager->addTextButtonWgt(WTOK_START, 60, 7, 15, _("Start race"));
     widget_manager->setWgtBorderPercentage(WTOK_START, 20);
     widget_manager->setWgtBorderColor(WTOK_START, WGT_TRANS_BLUE);
     widget_manager->showWgtBorder(WTOK_START);
@@ -155,7 +154,7 @@ RaceOptions::RaceOptions()
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 10, 30);
     widget_manager->breakLine();
     
-    widget_manager->addTextButtonWgt(WTOK_QUIT, 60, 7, 20, _("Click or press <ESC> to go back"));
+    widget_manager->addTextButtonWgt(WTOK_QUIT, 60, 7, 12, _("Click or press <ESC> to go back"));
 
     widget_manager->layout(WGT_AREA_ALL);
     
@@ -164,7 +163,7 @@ RaceOptions::RaceOptions()
     
     // hack. in battle mode this screen is totally useless. so I'm calling 'select'
     // to select the start button, so the screen is entirely skipped (FIXME - find cleaner way)
-    if(RaceManager::isBattleMode(race_manager->getMinorMode())) select();
+    //if(RaceManager::isBattleMode(race_manager->getMinorMode())) select();
         
 }   // RaceOptions
 
@@ -197,7 +196,7 @@ void RaceOptions::select()
             {
                 m_difficulty = RaceManager::RD_MEDIUM;
             }
-            widget_manager->setWgtText(WTOK_DIFFICULTY, getDifficultyString(m_difficulty));
+            widget_manager->setWgtText(WTOK_DIFFICULTY, 15, getDifficultyString(m_difficulty));
             break;
 
         case WTOK_DIFFICULTY_DOWN:
@@ -213,7 +212,7 @@ void RaceOptions::select()
             {
                 m_difficulty = RaceManager::RD_HARD;
             } 
-            widget_manager->setWgtText(WTOK_DIFFICULTY, 
+            widget_manager->setWgtText(WTOK_DIFFICULTY, 15, 
                                        getDifficultyString(m_difficulty));
 
             break;
@@ -226,7 +225,7 @@ void RaceOptions::select()
                 char label[ MAX_MESSAGE_LENGTH ];
                 snprintf(label, MAX_MESSAGE_LENGTH, "%d", m_num_karts);
 
-                widget_manager->setWgtText(WTOK_KARTS, label);
+                widget_manager->setWgtText(WTOK_KARTS, 15, label);
             }
             break;
 
@@ -237,7 +236,7 @@ void RaceOptions::select()
                 char label[ MAX_MESSAGE_LENGTH ];
                 snprintf(label, MAX_MESSAGE_LENGTH, "%d", m_num_karts);
 
-                widget_manager->setWgtText( WTOK_KARTS, label );
+                widget_manager->setWgtText(WTOK_KARTS, 15, label);
             }
             break;
 
@@ -247,9 +246,9 @@ void RaceOptions::select()
                 if(m_num_laps>20) m_num_laps=1;
 
                 char label[ MAX_MESSAGE_LENGTH ];
-                snprintf( label, MAX_MESSAGE_LENGTH, "%d", m_num_laps );
+                snprintf(label, MAX_MESSAGE_LENGTH, "%d", m_num_laps);
 
-                widget_manager->setWgtText( WTOK_LAPS, label);
+                widget_manager->setWgtText(WTOK_LAPS, 15, label);
             }
             break;
 
@@ -259,9 +258,9 @@ void RaceOptions::select()
                 if(m_num_laps<1) m_num_laps=20;
 
                 char label[ MAX_MESSAGE_LENGTH ];
-                snprintf( label, MAX_MESSAGE_LENGTH, "%d", m_num_laps );
+                snprintf(label, MAX_MESSAGE_LENGTH, "%d", m_num_laps);
 
-                widget_manager->setWgtText( WTOK_LAPS, label);
+                widget_manager->setWgtText(WTOK_LAPS, 15, label);
             }
             break;
 

@@ -37,6 +37,7 @@ enum WidgetTokens
     WTOK_TITLE,
 
     WTOK_FULLSCREEN,
+    WTOK_BACKGROUND,
     WTOK_NEXT_BACKGROUND,
     WTOK_PREV_BACKGROUND,
     WTOK_INCR_RES,
@@ -56,12 +57,12 @@ ConfigDisplay::ConfigDisplay()
     m_curr_height = m_sizes[m_curr_res].second;
 
     widget_manager->switchOrder();
-    widget_manager->addTextWgt(WTOK_TITLE, 60, 7, 20, _("Display Settings"));
+    widget_manager->addTextWgt(WTOK_TITLE, 60, 7, 18, _("Display Settings"));
     widget_manager->hideWgtRect(WTOK_TITLE);
-    
-    if(isBlacklisted(m_curr_width, m_curr_height))
+
+    /*if(isBlacklisted(m_curr_width, m_curr_height))
     {
-        widget_manager->addEmptyWgt(WTOK_FULLSCREEN, 1, 7);
+        widget_manager->addEmptyWgt(WTOK_FULLSCREEN, 10, 7);
 
         if (user_config->m_fullscreen)
         {
@@ -69,48 +70,53 @@ ConfigDisplay::ConfigDisplay()
         }
     }
     else
-    {
+    {*/
         if(user_config->m_fullscreen)
         {
-            widget_manager->addTextButtonWgt(WTOK_FULLSCREEN, 60, 7, 20,
+            widget_manager->addTextButtonWgt(WTOK_FULLSCREEN, 60, 7, 15,
                                             _("Window mode"));
         }
         else
         {
-            widget_manager->addTextButtonWgt(WTOK_FULLSCREEN, 60, 7, 20,
+            widget_manager->addTextButtonWgt(WTOK_FULLSCREEN, 60, 7, 15,
                                             _("Fullscreen mode"));
         }
-    }
+    
+    widget_manager->switchOrder();
+    widget_manager->addTextButtonWgt(WTOK_PREV_BACKGROUND, 5, 8, 17, _("<"));
+    widget_manager->setWgtRoundCorners(WTOK_PREV_BACKGROUND, WGT_AREA_LFT); 
 
-    widget_manager->addTextButtonWgt(WTOK_NEXT_BACKGROUND, 60, 7, 20, _("Next background"));
-    // Soon, the display configuration menu will have 2 
-    // buttons to switch background. Since not everything is set, 
-    // I'll just keep these values here.
-    /** widget_manager->addTextButtonWgt(WTOK_NEXT_BACKGROUND, 60, 7, _(">"));
-        widget_manager->addTextButtonWgt(WTOK_PREV_BACKGROUND, 60, 7, _("<")); */
+    widget_manager->addTextWgt(WTOK_BACKGROUND, 50, 6, 15, _("Next background"));
+    widget_manager->setWgtCornerRadius(WTOK_BACKGROUND, 1);
+
+    widget_manager->addTextButtonWgt(WTOK_NEXT_BACKGROUND, 5, 8, 17, _(">"));
+    widget_manager->setWgtRoundCorners(WTOK_NEXT_BACKGROUND, WGT_AREA_RGT);
+    widget_manager->sameHeight(WTOK_BACKGROUND, WTOK_PREV_BACKGROUND);
+    widget_manager->breakLine();
+
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 60, 2);
 
     char msg [MAX_MESSAGE_LENGTH];
     //I18N: displays current resolution
     snprintf(msg, MAX_MESSAGE_LENGTH, _("Current: %dx%d"), m_curr_width, m_curr_height);
-    widget_manager->addTextWgt(WTOK_CURRENT_RES, 60, 7, 20, msg);
+    widget_manager->addTextWgt(WTOK_CURRENT_RES, 60, 7, 15, msg);
     widget_manager->hideWgtRect(WTOK_CURRENT_RES);
 
-    widget_manager->addTextButtonWgt(WTOK_INCR_RES, 60, 7, 20,
+    widget_manager->addTextButtonWgt(WTOK_INCR_RES, 60, 7, 15,
                                     _("Increase Resolution"));
-    widget_manager->addTextButtonWgt(WTOK_DECR_RES, 60, 7, 20,
+    widget_manager->addTextButtonWgt(WTOK_DECR_RES, 60, 7, 15,
                                     _("Decrease Resolution"));
 
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 1, 2);
-    widget_manager->addTextButtonWgt(WTOK_APPLY_RES, 60, 7, 20, _("Apply"));
+    widget_manager->addTextButtonWgt(WTOK_APPLY_RES, 60, 7, 15, _("Apply"));
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 1, 2);
 
     widget_manager->addEmptyWgt(WTOK_CLEAR_BLACKLIST, 60, 7);
-    widget_manager->setWgtText(WTOK_CLEAR_BLACKLIST, _("Clear from Blacklist"));
+    widget_manager->setWgtText(WTOK_CLEAR_BLACKLIST, 15, _("Clear from Blacklist"));
 
     widget_manager->addEmptyWgt(WidgetManager::WGT_NONE, 1, 2);
 
-    widget_manager->addTextButtonWgt(WTOK_QUIT, 60, 7, 20, _("Press <ESC> to go back"));
+    widget_manager->addTextButtonWgt(WTOK_QUIT, 60, 7, 12, _("Press <ESC> to go back"));
 
     widget_manager->layout(WGT_AREA_ALL);
 }   // ConfigDisplay
@@ -126,147 +132,140 @@ void ConfigDisplay::select()
 {
     switch(widget_manager->getSelectedWgt())
     {
-    case WTOK_FULLSCREEN:
-        inputDriver->toggleFullscreen();
-        if(user_config->m_fullscreen)
-            menu_manager->pushMenu(MENUID_RESOLUTION_CONFIRM_WIN);
-        else
-        {
+        case WTOK_FULLSCREEN:
+            inputDriver->toggleFullscreen();
+            if(user_config->m_fullscreen)
+                menu_manager->pushMenu(MENUID_RESOLUTION_CONFIRM_WIN);
+            else
+            {
 #if defined(WIN32) ||defined(__CYGWIN__)
-            // Problem: on windows the textures etc. are deleted
-            // so we have to reload this object again (since all display
-            // lists in the widget were deleted). So we force to re-create
-            // this object by first pushing it from the menu stack, and
-            // then adding it again.
-            menu_manager->popMenu();
-            menu_manager->pushMenu(MENUID_CONFIG_DISPLAY);
-            return;
+                // Problem: on windows the textures etc. are deleted
+                // so we have to reload this object again (since all display
+                // lists in the widget were deleted). So we force to re-create
+                // this object by first pushing it from the menu stack, and
+                // then adding it again.
+                menu_manager->popMenu();
+                menu_manager->pushMenu(MENUID_CONFIG_DISPLAY);
+                return;
 #else
-            //FIXME: maybe instead of 'Fullscreen mode' something like
-            //'Switch to fullscreen mode' would be more user friendly?
-            widget_manager->setWgtText(WTOK_FULLSCREEN, _("Fullscreen mode"));
+                //FIXME: maybe instead of 'Fullscreen mode' something like
+                //'Switch to fullscreen mode' would be more user friendly?
+                widget_manager->setWgtText(WTOK_FULLSCREEN, _("Fullscreen mode"));
 #endif
-        }
-        changeApplyButton();
-        break;
-    case WTOK_NEXT_BACKGROUND:
-        user_config->nextBackgroundIndex();
-        main_loop->loadBackgroundImages();
-        break;
-    case WTOK_PREV_BACKGROUND:
-        user_config->prevBackgroundIndex();
-        main_loop->loadBackgroundImages();
-        break;
-    case WTOK_INCR_RES:
-        {
-            const int NUM_RES = (int)m_sizes.size();
-            m_curr_res = std::min(NUM_RES - 1, m_curr_res + 1);
+            }
+            changeApplyButton();
+            break;
+        case WTOK_BACKGROUND: 
+            break;
+        case WTOK_NEXT_BACKGROUND:
+            user_config->nextBackgroundIndex();
+            main_loop->loadBackgroundImages();
+            break;
+        case WTOK_PREV_BACKGROUND:
+            user_config->prevBackgroundIndex();
+            main_loop->loadBackgroundImages();
+            break;
+        case WTOK_INCR_RES:
+            {
+                const int NUM_RES = (int)m_sizes.size();
+                m_curr_res = std::min(NUM_RES - 1, m_curr_res + 1);
 
+                if(user_config->m_fullscreen &&
+                    isBlacklisted(m_curr_width, m_curr_height))
+                {
+                    showBlacklistButtons();
+                }
+                else changeApplyButton();
+            }
+            break;
+
+        case WTOK_DECR_RES:
+            m_curr_res = std::max(0,m_curr_res-1);
             if(user_config->m_fullscreen &&
                 isBlacklisted(m_curr_width, m_curr_height))
             {
                 showBlacklistButtons();
             }
             else changeApplyButton();
-        }
-        break;
+            break;
 
-    case WTOK_DECR_RES:
-        m_curr_res = std::max(0,m_curr_res-1);
-        if(user_config->m_fullscreen &&
-            isBlacklisted(m_curr_width, m_curr_height))
-        {
-            showBlacklistButtons();
-        }
-        else changeApplyButton();
-        break;
-
-    case WTOK_APPLY_RES:
-        if(m_curr_width != m_sizes[m_curr_res].first ||
-            m_curr_height != m_sizes[m_curr_res].second)
-        {
-            changeResolution(m_sizes[m_curr_res].first,m_sizes[m_curr_res].second/*, false*/);
-
-            if(user_config->m_fullscreen)
+        case WTOK_APPLY_RES:
+            if(m_curr_width != m_sizes[m_curr_res].first ||
+                m_curr_height != m_sizes[m_curr_res].second)
             {
-                menu_manager->pushMenu(MENUID_RESOLUTION_CONFIRM_FS);
-            }
-            else
-            {
-                char msg[MAX_MESSAGE_LENGTH];
-                snprintf (msg, MAX_MESSAGE_LENGTH, "Current: %dx%d",
-                user_config->m_width, user_config->m_height);
-                widget_manager->setWgtText(WTOK_CURRENT_RES, msg);
+                changeResolution(m_sizes[m_curr_res].first, m_sizes[m_curr_res].second/*, false*/);
 
-                if(isBlacklisted( user_config->m_width,
-                    user_config->m_height ))
+                if(user_config->m_fullscreen)
                 {
-                    widget_manager->hideWgtText(WTOK_FULLSCREEN);
-                    widget_manager->hideWgtRect(WTOK_FULLSCREEN);
-                    widget_manager->deactivateWgt(WTOK_FULLSCREEN);
+                    menu_manager->pushMenu(MENUID_RESOLUTION_CONFIRM_FS);
                 }
                 else
                 {
-                    widget_manager->setWgtText(WTOK_FULLSCREEN, _("Fullscreen mode"));
+                    char msg[MAX_MESSAGE_LENGTH];
+                    snprintf (msg, MAX_MESSAGE_LENGTH, "Current: %dx%d",
+                    user_config->m_width, user_config->m_height);
+                    widget_manager->setWgtText(WTOK_CURRENT_RES, 15, msg);
+
+                    widget_manager->setWgtText(WTOK_FULLSCREEN, 15, _("Fullscreen mode"));
                     widget_manager->showWgtText(WTOK_FULLSCREEN);
                     widget_manager->showWgtRect(WTOK_FULLSCREEN);
                     widget_manager->activateWgt(WTOK_FULLSCREEN);
+
+                    widget_manager->layout();
+
+                    user_config->m_prev_width  = m_curr_width  = user_config->m_width;
+                    user_config->m_prev_height = m_curr_height = user_config->m_height;
                 }
-                widget_manager->layout();
-
-                user_config->m_prev_width  = m_curr_width  = user_config->m_width;
-                user_config->m_prev_height = m_curr_height = user_config->m_height;
             }
-        }
-        break;
+            break;
 
-    case WTOK_CLEAR_BLACKLIST:
-        {
-            const int NUM_BLACKLISTED = (int)user_config->m_blacklist_res.size();
-            int black_width, black_height = 0;
-            int id = -1;
-
-            for(int i=0; i<NUM_BLACKLISTED; ++i)
+        case WTOK_CLEAR_BLACKLIST:
             {
-                sscanf(user_config->m_blacklist_res[i].c_str(),
-                       "%dx%d",& black_width, & black_height);
+                const int NUM_BLACKLISTED = (int)user_config->m_blacklist_res.size();
+                int black_width, black_height = 0;
+                int id = -1;
 
-                if(m_sizes[m_curr_res].first == black_width &&
-                   m_sizes[m_curr_res].second == black_height)
+                for(int i=0; i<NUM_BLACKLISTED; ++i)
                 {
-                    id = i;
-                    break;
+                    sscanf(user_config->m_blacklist_res[i].c_str(),
+                           "%dx%d",& black_width, & black_height);
+
+                    if(m_sizes[m_curr_res].first == black_width &&
+                       m_sizes[m_curr_res].second == black_height)
+                    {
+                        id = i;
+                        break;
+                    }
+                }
+
+                if(id!=(-1))
+                {
+                    user_config->m_blacklist_res.erase
+                    (user_config->m_blacklist_res.begin()+id);
+                }
+                else
+                {
+                    std::cerr << "Warning: tried to erase a resolution that " <<
+                        "is not blacklisted.\n";
                 }
             }
 
-            if(id!=(-1))
-            {
-                user_config->m_blacklist_res.erase
-                (user_config->m_blacklist_res.begin()+id);
-            }
-            else
-            {
-                std::cerr << "Warning: tried to erase a resolution that " <<
-                    "is not blacklisted.\n";
-            }
-        }
+            changeApplyButton();
+            widget_manager->layout();
+            break;
 
-        changeApplyButton();
-        widget_manager->layout();
-        break;
+        case WTOK_QUIT:
+            menu_manager->popMenu();
+            break;
 
-    case WTOK_QUIT:
-        menu_manager->popMenu();
-        break;
-
-    default: break;
+        default: break;
     }
 }   // select
 
 //-----------------------------------------------------------------------------
 void ConfigDisplay::changeResolution(int width, int height/*, bool reverse*/)
 {
-    if (/*!reverse && */user_config->m_fullscreen )
+    if (/*!reverse && */user_config->m_fullscreen)
     {
         //store previous width and height
         user_config->m_prev_width = user_config->m_width;
@@ -286,7 +285,7 @@ void ConfigDisplay::changeResolution(int width, int height/*, bool reverse*/)
     }
 #endif
 
-    if (/*!reverse && */user_config->m_fullscreen )
+    if (/*!reverse && */user_config->m_fullscreen)
     {
         // Store settings in user config file in case new video mode
         // causes a crash
@@ -378,7 +377,7 @@ void ConfigDisplay::changeApplyButton()
     char msg [MAX_MESSAGE_LENGTH];
     snprintf(msg, MAX_MESSAGE_LENGTH, _("Apply %dx%d"),
       m_sizes[m_curr_res].first,m_sizes[m_curr_res].second);
-    widget_manager->setWgtText(WTOK_APPLY_RES, msg);
+    widget_manager->setWgtText(WTOK_APPLY_RES, 13, msg);
     widget_manager->activateWgt(WTOK_APPLY_RES);
 
     // hide Remove from blacklist button
@@ -393,7 +392,7 @@ bool ConfigDisplay::isBlacklisted(int width, int height)
     int black_width, black_height;
     const int NUM_BLACKLISTED = (int)user_config->m_blacklist_res.size();
 
-    for (int i = 0; i < NUM_BLACKLISTED; ++i)
+    for (int i=0; i<NUM_BLACKLISTED; ++i)
     {
         sscanf(user_config->m_blacklist_res[i].c_str(),
         "%dx%d", &black_width, &black_height );
@@ -402,7 +401,6 @@ bool ConfigDisplay::isBlacklisted(int width, int height)
     }
 
     return false;
-
 }
 
 //-----------------------------------------------------------------------------
@@ -412,7 +410,7 @@ void ConfigDisplay::showBlacklistButtons()
     char msg [MAX_MESSAGE_LENGTH];
     snprintf(msg, MAX_MESSAGE_LENGTH, _("%dx%d Blacklisted"),
       m_sizes[m_curr_res].first,m_sizes[m_curr_res].second);
-    widget_manager->setWgtText(WTOK_APPLY_RES, msg);
+    widget_manager->setWgtText(WTOK_APPLY_RES, 15, msg);
     widget_manager->deactivateWgt(WTOK_APPLY_RES);
 
     //show Remove from blacklist button
@@ -421,6 +419,7 @@ void ConfigDisplay::showBlacklistButtons()
     widget_manager->activateWgt(WTOK_CLEAR_BLACKLIST);
 }
 
+//-----------------------------------------------------------------------------
 /** loadDefaultModes() populates our list of resolutios manually, sorted from
  *  smallest to biggest, first on the width, then the height. Useful when
  *  no fullscreen resolutions are available or when any resolution is
