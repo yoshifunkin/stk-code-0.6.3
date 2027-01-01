@@ -7,8 +7,8 @@ Windows Installation Process
 First, make sure that you have the following packages installed/compiled:
 
   * Visual Studio 9 or 10 C++ IDE.
-  * OpenGL (GLUT/freeGLUT/Mesa 3.0 or later).
-  * PLIB Engine v1.8.5 or later.
+  * OpenGL (GLUT/freeGLUT/ and GLEW [tested on v1.3.4]).
+  * PLIB Engine v2.0.
   * SDL 1.2 or later (until SDL2).
   * OpenAL (SDK).
   * ENet.
@@ -16,11 +16,9 @@ First, make sure that you have the following packages installed/compiled:
   * Vorbis.
   * Ogg.
 
-Note: SDL 1.2 Compatibility Layer is compatible.
-
+Note: SDL 1.2 Compatibility Layer works.
 
 **ALL OF THE PACKAGES ABOVE MUST BE COMPILED IN RELEASE AND WIN32 CONFIG FOR A RELEASE BUILD!!**
-
 
 Make 2 folders in the SuperTuxKart 0.6.3 directory:
 
@@ -46,19 +44,30 @@ If you are using Visual Studio 9 (2008), go to : /src/ide/vc9/supertuxkart.vcpro
 
 Else, if you are using Visual Studio 10 (2010), open : /src/ide/vc10/supertuxkart.vcxproj.
 
-If you wanna compile the stable release, click on BulletDebug and select BulletRelease.
+If you wanna compile the stable release, change the solution's configuration BulletRelease.
+
+You can also compile the game in debug, using the BulletDebug config (usefull to spot bugs  
+and create tracks),
 
 Now go to --> Build --> Build Solution.
 
-The game should start compiling and if everything is fine you may get some warnings
+The game should start compiling and if everything is fine you may get some warnings  
 but it should be compiled.
 
-If you got an error, click on Build --> Build Solution again, it can happen that VS
-has problems with packages at first.
+It can happen that you get an error. If so, try to build the solution again. It can happen that  
+Visual Studio has problems with packages.
 
-Now everything should be compiled if you see "3 succeded" or "1 succeded, 2 up-to-date".
+If everything is fine, the game should be compiled.
 
-Go to SuperTuxKart 0.6.3 folder and enjoy the game!
+You can go to root folder of SuperTuxKart 0.6.3 and enjoy the game! :)  
+
+
+### Game not compiling
+
+If the game is still not compiling, you can send me an issue on GitHub with a screenshot of your logs  
+and i'll take a look!
+
+
 
 Linux Installation Process 
 --------------------------

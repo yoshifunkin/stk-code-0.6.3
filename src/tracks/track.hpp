@@ -19,13 +19,13 @@
 #define HEADER_TRACK_H
 
 #ifdef __APPLE__
-#  include <OpenGL/gl.h>
+#  include <OpenGL/glew.h>
 #else
 #  ifdef WIN32
 #    define WIN32_LEAN_AND_MEAN
 #    include <windows.h>
 #  endif
-#  include <GL/gl.h>
+#  include <GL/glew.h>
 #endif
 #include <GL/glut.h>
 #include <plib/sg.h>
@@ -45,34 +45,34 @@ class TriangleMesh;
 class Track
 {
 private:
-    static Track*            m_track;
-    LinearWorld*             m_world;
-    float                    m_gravity;
-    float                    m_total_distance;
-    std::string              m_ident;
-    std::string              m_screenshot;
-    std::string              m_top_view;
+    static Track*                  m_track;
+    LinearWorld*                   m_world;
+    float                          m_gravity;
+    float                          m_total_distance;
+    std::string                    m_ident;
+    std::string                    m_screenshot;
+    std::string                    m_top_view;
     std::vector<MusicInformation*> m_music;
-    float                    m_start_distance;
-    std::vector<float>       m_start_x, 
-                             m_start_y, 
-                             m_start_z, 
-                             m_start_heading;
-    std::string              m_description;
-    std::string              m_designer;
-    std::string              m_filename;
-    std::vector<std::string> m_groups;
-    ssgBranch*               m_model;
-    TriangleMesh*            m_track_mesh;
-    TriangleMesh*            m_non_collision_mesh;
-    bool                     m_has_final_camera;
-    Vec3                     m_camera_final_pos;
-    Vec3                     m_camera_final_hpr;
-    bool                     m_is_arena;
-    int                      m_version;
-    int                      m_default_laps;
-    Vec3                     m_aabb_min;
-    Vec3                     m_aabb_max;
+    float                          m_start_distance;
+    std::vector<float>             m_start_x, 
+                                   m_start_y, 
+                                   m_start_z, 
+                                   m_start_heading;
+    std::string                    m_description;
+    std::string                    m_designer;
+    std::string                    m_filename;
+    std::vector<std::string>       m_groups;
+    ssgBranch*                     m_model;
+    TriangleMesh*                  m_track_mesh;
+    TriangleMesh*                  m_non_collision_mesh;
+    bool                           m_has_final_camera;
+    Vec3                           m_camera_final_pos;
+    Vec3                           m_camera_final_hpr;
+    bool                           m_is_arena;
+    int                            m_version;
+    int                            m_default_laps;
+    Vec3                           m_aabb_min;
+    Vec3                           m_aabb_max;
     
 public:
     enum RoadSide{RS_DONT_KNOW = -1, RS_LEFT = 0, RS_RIGHT = 1};
@@ -126,7 +126,7 @@ public:
                          m_angle;
     
     /** Start positions for arenas (unused in linear races) */
-    std::vector<Vec3>   m_start_positions;
+    std::vector<Vec3>    m_start_positions;
 
     Vec3 m_driveline_min;
     Vec3 m_driveline_max;
@@ -186,7 +186,6 @@ public:
     const Vec3&        getCameraPosition  () const {return m_camera_final_pos;}
     const Vec3&        getCameraHPR       () const {return m_camera_final_hpr;}
     btTransform        getStartTransform  (unsigned int pos) const;
-    void               setStartCoordinates();
     void getTerrainInfo(const Vec3 &pos, float *hot, Vec3* normal, 
                         const Material **material) const;
     void createPhysicsModel();

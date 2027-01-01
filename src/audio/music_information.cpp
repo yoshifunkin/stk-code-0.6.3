@@ -181,51 +181,55 @@ void MusicInformation::update(float dt)
 {
     switch(m_mode)
     {
-    case SOUND_FADING: {
-        if ( m_normal_music == NULL || m_fast_music == NULL ) break;
-
-        m_time_since_faster +=dt;
-        if(m_time_since_faster>=m_faster_time)
+        case SOUND_FADING:
         {
-            m_mode=SOUND_FAST;
-            m_normal_music->stopMusic();
+            if (m_normal_music == NULL || m_fast_music == NULL) break;
+
+            m_time_since_faster +=dt;
+            if(m_time_since_faster>=m_faster_time)
+            {
+                m_mode=SOUND_FAST;
+                m_normal_music->stopMusic();
+                m_fast_music->update();
+                return;
+            }
+            float fraction=m_time_since_faster/m_faster_time;
+            m_normal_music->updateFading(1-fraction);
+            m_fast_music->updateFading(fraction);
+            break;
+        }
+
+        case SOUND_FASTER:
+        {
+            if (m_normal_music == NULL) break;
+
+            m_time_since_faster +=dt;
+            if(m_time_since_faster>=m_faster_time)
+            {
+                // Once the pitch is adjusted, just switch back to normal
+                // mode. We can't switch to fast music mode, since this would
+                // play m_fast_music, which isn't available.
+                m_mode=SOUND_NORMAL;
+                return;
+            }
+            float fraction=m_time_since_faster/m_faster_time;
+            m_normal_music->updateFaster(fraction, m_max_pitch);
+
+            break;
+        }
+
+        case SOUND_NORMAL:
+            if(m_normal_music == NULL) break;
+
+            m_normal_music->update();
+            break;
+
+        case SOUND_FAST:
+            if(m_fast_music == NULL) break;
+
             m_fast_music->update();
-            return;
-        }
-        float fraction=m_time_since_faster/m_faster_time;
-        m_normal_music->updateFading(1-fraction);
-        m_fast_music->updateFading(fraction);
-        break;
-                       }
-    case SOUND_FASTER: {
-        if ( m_normal_music == NULL ) break;
-
-        m_time_since_faster +=dt;
-        if(m_time_since_faster>=m_faster_time)
-        {
-            // Once the pitch is adjusted, just switch back to normal
-            // mode. We can't switch to fast music mode, since this would
-            // play m_fast_music, which isn't available.
-            m_mode=SOUND_NORMAL;
-            return;
-        }
-        float fraction=m_time_since_faster/m_faster_time;
-        m_normal_music->updateFaster(fraction, m_max_pitch);
-
-        break;
-                       }
-    case SOUND_NORMAL:
-        if ( m_normal_music == NULL ) break;
-
-        m_normal_music->update();
-        break;
-    case SOUND_FAST:
-        if ( m_fast_music == NULL ) break;
-
-        m_fast_music->update();
-        break;
+            break;
     }   // switch
-
 }   // update
 
 //-----------------------------------------------------------------------------

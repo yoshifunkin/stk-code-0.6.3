@@ -197,17 +197,16 @@ void Material::install(bool is_full_path)
 
     if(m_transparency)
     {
-        m_state->setTranslucent();
+        m_state->enable(GL_BLEND);
         m_state->enable(GL_ALPHA_TEST);
         m_state->setAlphaClamp(m_alpha_ref);
-        m_state->enable(GL_BLEND);
+        m_state->setTranslucent();
     }
     else
     {
-        m_state->setOpaque();
         m_state->disable(GL_BLEND);
+        m_state->setOpaque();
     }
-
     // now set the name to the basename, so that all tests work as expected
     m_texname  = StringUtils::basename(m_texname);
 }

@@ -494,7 +494,7 @@ btTransform Track::getStartTransform(unsigned int pos) const
         const float right = (m_driveline[0].getX() - m_right_driveline[0].getX())*start_x
                           + (m_driveline[0].getY() - m_right_driveline[0].getY())*start_y;
         
-        // Add a customizable start distance for the row
+        // Add a customizable start distance for the rows
         float rest = m_start_distance + 1.5f*pos + std::max(left, right);
         const float side = (pos%2==0) ? 1.5f : -1.5f;
         

@@ -212,6 +212,27 @@ public:
     int         m_prev_height;
     bool        m_prev_windowed;
     bool        m_crashed;
+
+    // FIXME: The game handles really badly blacklist resolutions
+    // and how it finds them. i.e, if you change your resolution,
+    // stay on the confirmation screen for more than 5 seconds (the
+    // game has a counter of 5 seconds but you can freeze the window
+    // by moving it, or just do something which makes the game wait),
+    // it will automatically be added to the blacklist and therefore
+    // disabling fullscreen mode. (see display_res_resolution.cpp
+    // and config_display.cpp)
+    //
+    // The other case is when the game catches an error right before
+    // changing resolutions, but it isn't really a good way to make
+    // a resolution go into the blacklist, since there could be many
+    // way to make the game crash, especially when testing when trying
+    // to access resolutions settings (i.e editing widgets, or the 0.6
+    // bug that would write the config file in the installation folder
+    // and therefore causing trouble because of admin rights when trying
+    // to write in the config file). (see sdl_drv.cpp)
+    // 
+    // I did a work around by unlocking full screen resolution for
+    // blacklisted resolutions for now.
     std::vector<std::string>
                 m_blacklist_res;
     Player      m_player[PLAYERS];

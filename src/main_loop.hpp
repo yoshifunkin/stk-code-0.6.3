@@ -20,13 +20,13 @@
 #ifndef HEADER_MAIN_LOOP_HPP
 #define HEADER_MAIN_LOOP_HPP
 #ifdef __APPLE__
-#  include <OpenGL/gl.h>
+#  include <OpenGL/glew.h>
 #else
 #  ifdef WIN32
 #    define WIN32_LEAN_AND_MEAN
 #    include <windows.h>
 #  endif
-#  include <GL/gl.h>
+#  include <GL/glew.h>
 #endif
 
 #include <SDL/SDL_types.h>

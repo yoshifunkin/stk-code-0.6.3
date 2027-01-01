@@ -457,7 +457,7 @@ void World::printProfileResultAndExit()
 }   // printProfileResultAndExit
 
 //-----------------------------------------------------------------------------
-/** Called in follow-leader-mode to remove the last kart
+/** Called in follow the leader and 3 strikes battle mode to remove last kart
 */
 void World::removeKart(int kart_number)
 {
